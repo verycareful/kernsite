@@ -5,9 +5,10 @@
 // and fills the two placeholders of Vite's built HTML in dist/. <!--app-->
 // takes the rendered page; <!--head--> takes the theme script, the font
 // preloads and the page's own head tags. The CSP meta goes first in <head>,
-// with the hash of every inline script that runs.
+// with the hash of every inline script that runs. The docs images are copied
+// to dist/docs/media/.
 // Usage: node tools/prerender.ts (after vite build and the SSR build).
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { cspFor } from "./csp.ts";
@@ -69,6 +70,10 @@ async function main(): Promise<void> {
     writeFileSync(path, out);
     console.log(`prerendered ${file}`);
   }
+
+  // The images the docs show, fetched with them into .content/media/.
+  const media = resolve(ROOT, ".content", "media");
+  if (existsSync(media)) cpSync(media, resolve(DIST, "docs", "media"), { recursive: true });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

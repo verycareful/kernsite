@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (c) 2026 Sricharan Suresh (github.com/verycareful) */
+
+/*
+ * Highlighted code in the docs. Each token carries both themes' colours as
+ * --shiki-light and --shiki-dark (from the build's generated classes); the
+ * page's theme picks one, with the system setting deciding when scripts are off.
+ */
+
+.shiki {
+  background: var(--sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.shiki,
+.shiki span {
+  color: var(--shiki-dark);
+}
+
+:root[data-theme="light"] .shiki,
+:root[data-theme="light"] .shiki span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .shiki,
+  :root:not([data-theme]) .shiki span {
+    color: var(--shiki-light);
+  }
+}

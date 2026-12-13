@@ -4,13 +4,13 @@
 // Fetches what the pages are built from: the latest release of Kern Android
 // and Kern Desktop, the newest kernkraft tag, and the Markdown of every doc in
 // config.ts at those refs. Writes .content/releases.json and .content/raw/,
-// then renders the docs (render.ts).
+// then renders the docs (render.ts) and copies the images they show.
 //
 // Usage: node tools/content/fetch.ts
 //   KERNSITE_CONTENT=fixtures  answers from tools/content/fixtures/, no network
 //   GITHUB_TOKEN               sent to the API when set (higher rate limit)
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DEFAULT_BRANCH, DOCS, REPOS, type DocSource } from "./config.ts";
 import {
@@ -21,6 +21,8 @@ import {
   type Client,
 } from "./github.ts";
 import { latestVersionTag, parseLatestRelease, type Release } from "./releases.ts";
+import { renderAll, writeRendered } from "./render.ts";
+import type { Media } from "./markdown.ts";
 
 export const ROOT = resolve(import.meta.dirname, "../..");
 export const CONTENT_DIR = resolve(ROOT, ".content");
@@ -129,14 +131,30 @@ export function clientFromEnv(env = process.env): Client {
   return createClient(transport, { token: env.GITHUB_TOKEN || undefined });
 }
 
+// Copies each relative image the docs show to .content/media/<repo name>/.
+export async function fetchMedia(client: Client, media: Media[], dir = CONTENT_DIR): Promise<void> {
+  for (const item of media) {
+    const bytes = await client.raw(item.repo, item.path, item.ref);
+    if (bytes === null) {
+      throw new ContentError("an image a doc shows is missing", item);
+    }
+    const out = resolve(dir, "media", item.repo.split("/")[1] ?? item.repo, item.path);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, bytes);
+  }
+}
+
 async function main(): Promise<void> {
   const client = clientFromEnv();
   const content = await fetchContent(client);
   writeRaw(content);
+  const rendered = renderAll(content.docs);
+  writeRendered(rendered, CONTENT_DIR);
+  await fetchMedia(client, rendered.media);
   const { releases } = content;
   console.log(
     `content: android ${releases.android.tag}, linux ${releases.linux?.tag ?? "none (coming soon)"}, ` +
-      `kernkraft ${releases.core.ref}; ${content.docs.length} docs`
+      `kernkraft ${releases.core.ref}; ${content.docs.length} docs, ${rendered.media.length} images`
   );
 }
 
