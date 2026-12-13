@@ -12,7 +12,7 @@ test.describe("with scripts off", () => {
     const section = page.locator("#follow");
     for (const path of FOLLOW_PATHS) {
       await expect(section.getByText(path.title)).toBeVisible();
-      for (const step of path.steps) await expect(section.getByText(step)).toBeVisible();
+      for (const step of path.steps) await expect(section.getByText(step.text)).toBeVisible();
     }
   });
 });

@@ -219,113 +219,210 @@
   color: var(--text-dim);
 }
 
-/* Follow one file */
+/* Follow one file: two lanes per journey, split by a dashed line. Each
+ * step row is the full width of the lanes, so the line sits at 50% of the
+ * row and a crossing arrow centred there spans exactly the gap. */
 
 .follow-paths {
   display: grid;
-  gap: 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.5rem;
 }
 
 .follow-path {
   margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
 }
 
 .follow-title {
-  margin-bottom: 1rem;
-  color: var(--text-mid);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  margin-bottom: 1.1rem;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 500;
 }
 
-.follow-body {
+.follow-lanes {
+  --lane-gap: 2.75rem;
+  --hop-colour: var(--fmt-word);
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--lane-gap);
+  row-gap: 0.75rem;
 }
 
-.follow-track {
+.follow-path-cloud .follow-lanes {
+  --hop-colour: var(--fmt-pdf);
+}
+
+.follow-lanes::before {
+  content: "";
   position: absolute;
-  top: 0.45rem;
-  left: 0;
-  width: 100%;
-  height: 20px;
-  overflow: visible;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 2px dashed var(--border);
 }
 
-.follow-line {
-  stroke: var(--border);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
+.follow-lane {
+  grid-row: 1;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
 }
 
-.follow-pulse {
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-dasharray: 24 400;
-  vector-effect: non-scaling-stroke;
-  animation: follow-move 3.2s linear infinite;
+.follow-lane-device {
+  grid-column: 1;
 }
 
-.follow-path-cloud .follow-pulse {
-  stroke: var(--fmt-pdf);
-}
-
-@keyframes follow-move {
-  from {
-    stroke-dashoffset: 24;
-  }
-  to {
-    stroke-dashoffset: -400;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .follow-pulse {
-    animation: none;
-    display: none;
-  }
+.follow-lane-remote {
+  grid-column: 2;
 }
 
 .follow-steps {
-  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 1rem;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
 }
 
-.follow-steps li {
-  padding-top: 1.75rem;
-  color: var(--text);
-  font-size: 0.95rem;
+.follow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--lane-gap);
   counter-increment: step;
 }
 
-.follow-steps li::before {
-  content: counter(step);
+.follow-card {
+  position: relative;
   display: block;
-  width: 1.4rem;
-  height: 1.4rem;
-  margin: -1.75rem 0 0.4rem;
+  padding: 0.6rem 0.75rem 0.6rem 2.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.follow-card::before {
+  content: counter(step);
+  position: absolute;
+  top: 0.62rem;
+  left: 0.7rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--border);
   color: var(--text-mid);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   line-height: 1.2rem;
   text-align: center;
 }
 
+.follow-on-device .follow-card {
+  grid-column: 1;
+}
+
+.follow-on-remote .follow-card {
+  grid-column: 2;
+  border-color: color-mix(in srgb, var(--fmt-pdf) 55%, var(--border));
+}
+
+.follow-path-kern .follow-card {
+  border-color: color-mix(in srgb, var(--fmt-word) 45%, var(--border));
+}
+
+.follow-note {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--fmt-pdf);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.follow-empty {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--text-mid);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.follow-hop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--lane-gap);
+  height: 0.75rem;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+
+.follow-hop-back {
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+
+.follow-hop-line,
+.follow-hop-head {
+  fill: none;
+  stroke: var(--hop-colour);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.follow-hop-line {
+  stroke-dasharray: 5 4;
+  animation: follow-move 0.9s linear infinite;
+}
+
+@keyframes follow-move {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .follow-hop-line {
+    animation: none;
+  }
+}
+
 @media (max-width: 640px) {
-  .follow-track {
-    display: none;
+  .follow-path {
+    padding: 1rem;
   }
 
-  .follow-steps {
-    grid-auto-flow: row;
+  .follow-lanes {
+    --lane-gap: 1.75rem;
+  }
+
+  .follow-card {
+    padding: 0.55rem 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .follow-card::before {
+    position: static;
+    display: block;
+    margin-bottom: 0.35rem;
   }
 }
 
