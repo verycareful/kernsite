@@ -56,8 +56,10 @@
   padding: clamp(3rem, 10vh, 7rem) clamp(1.25rem, 4vw, 4rem) 1.75rem;
 }
 
+/* 42% keeps the copy over the trail's palest marks at every width above the
+ * band breakpoint: the darker marks fill the right part of the hero. */
 .hero-copy {
-  max-width: 50rem;
+  max-width: min(50rem, 42%);
 }
 
 .hero h1 {
@@ -70,7 +72,7 @@
 
 .hero-lede {
   margin: 0 0 2rem;
-  color: var(--text-mid);
+  color: var(--text);
   font-size: 1.15rem;
 }
 
@@ -135,6 +137,10 @@
 
   .hero-inner {
     padding-top: calc(var(--trail-band) + 2.5rem);
+  }
+
+  .hero-copy {
+    max-width: none;
   }
 }
 

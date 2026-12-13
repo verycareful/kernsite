@@ -155,6 +155,7 @@
   font-family: var(--font-docs);
   font-size: 1rem;
   line-height: 1.7;
+  overflow-wrap: break-word;
 }
 
 .doc-body h1,
@@ -193,6 +194,7 @@
   padding: 0.1em 0.35em;
   border-radius: 4px;
   background: var(--sunken);
+  overflow-wrap: anywhere;
 }
 
 .doc-body pre {
