@@ -11,3 +11,16 @@ export function offOriginRequests(page: Page, origin: string): string[] {
   });
   return seen;
 }
+
+// Product names the Follow one file section must not use: it compares two
+// journeys of a file, not products.
+export const COMPETITORS = [
+  "Google",
+  "Microsoft",
+  "Office",
+  "WPS",
+  "Adobe",
+  "Acrobat",
+  "Polaris",
+  "OnlyOffice",
+];
