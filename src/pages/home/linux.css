@@ -1,0 +1,181 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (c) 2026 Sricharan Suresh (github.com/verycareful) */
+
+/* Theme demo presets: values match src/data/themePresets.ts */
+
+.theme-window[data-preset="tiling-dark"] {
+  --demo-bg: #0f1115;
+  --demo-surface: #181b21;
+  --demo-text: #e6e8ee;
+  --demo-accent: #6c9ef8;
+  --demo-on-accent: #000000;
+  --demo-font: "IBM Plex Mono";
+  --demo-radius: 0px;
+}
+
+.theme-window[data-preset="gnome-light"] {
+  --demo-bg: #fafafb;
+  --demo-surface: #ffffff;
+  --demo-text: #1f1f23;
+  --demo-accent: #1c71d8;
+  --demo-on-accent: #ffffff;
+  --demo-font: system-ui;
+  --demo-radius: 12px;
+}
+
+.theme-window[data-preset="warm"] {
+  --demo-bg: #f6efe4;
+  --demo-surface: #fffaf2;
+  --demo-text: #3b2f25;
+  --demo-accent: #a0522d;
+  --demo-on-accent: #ffffff;
+  --demo-font: "Sora";
+  --demo-radius: 8px;
+}
+
+.theme-window[data-preset="high-contrast"] {
+  --demo-bg: #000000;
+  --demo-surface: #000000;
+  --demo-text: #ffffff;
+  --demo-accent: #ffd700;
+  --demo-on-accent: #000000;
+  --demo-font: "Outfit";
+  --demo-radius: 6px;
+}
+
+/* The demo window */
+
+.theme-demo {
+  margin: 0;
+}
+
+.theme-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.theme-choices legend {
+  margin-bottom: 0.5rem;
+  color: var(--text-mid);
+}
+
+.theme-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.theme-window {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--demo-radius);
+  background: var(--demo-bg);
+  color: var(--demo-text);
+  font-family: var(--demo-font), system-ui, sans-serif;
+  font-size: 0.875rem;
+}
+
+.theme-window[data-preset="high-contrast"] {
+  border-color: var(--demo-text);
+}
+
+.theme-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--demo-surface);
+  border-bottom: 1px solid color-mix(in srgb, var(--demo-text) 15%, transparent);
+}
+
+.theme-crumb {
+  flex: 1;
+}
+
+.theme-tool {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--demo-radius);
+  background: var(--demo-accent);
+  color: var(--demo-on-accent);
+}
+
+.theme-body {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 3fr;
+  min-height: 12rem;
+}
+
+.theme-sidebar {
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  background: var(--demo-surface);
+}
+
+.theme-sidebar li,
+.theme-files li {
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--demo-radius);
+}
+
+.theme-sidebar .theme-here {
+  background: var(--demo-accent);
+  color: var(--demo-on-accent);
+}
+
+.theme-files {
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+}
+
+.theme-files li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.theme-demo figcaption {
+  margin-top: 0.5rem;
+  color: var(--text-mid);
+  font-size: 0.875rem;
+}
+
+/* Getting it */
+
+.linux-layout {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.linux-get {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.linux-get pre {
+  margin: 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.linux-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
