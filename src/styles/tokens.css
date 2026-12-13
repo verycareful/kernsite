@@ -1,0 +1,79 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (c) 2026 Sricharan Suresh (github.com/verycareful) */
+
+/*
+ * Kern design tokens, the same values as kernkraft's kern_tokens.rs.
+ * <html data-theme> picks the set; with no data-theme (scripts off) the
+ * system setting picks it.
+ */
+
+:root {
+  --accent: #3f5b8b;
+  --navy: #010d3a;
+  --radius-s: 6px;
+  --radius-l: 12px;
+
+  --font-ui: "Outfit", system-ui, sans-serif;
+  --font-wordmark: "Quicksand", "Outfit", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-docs: "Sora", "Outfit", system-ui, sans-serif;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0e0e0f;
+  --sunken: #161617;
+  --text: #ededf0;
+  --text-mid: #a1a1a8;
+  --text-dim: #67676e;
+  --border: #2a2a2d;
+  --on-accent: #ffffff;
+
+  --fmt-pdf: #f08177;
+  --fmt-word: #7fa8f0;
+  --fmt-powerpoint: #f0a06a;
+  --fmt-excel: #5fc893;
+  --fmt-csv: #54c9d4;
+  --fmt-epub: #bb97ec;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --sunken: #f1f2f4;
+  --text: #17181c;
+  --text-mid: #5f636b;
+  --text-dim: #9ca0a8;
+  --border: #e3e5e9;
+  --on-accent: #ffffff;
+
+  --fmt-pdf: #c8453b;
+  --fmt-word: #2e68c4;
+  --fmt-powerpoint: #d06a2c;
+  --fmt-excel: #1f8454;
+  --fmt-csv: #0e8e9a;
+  --fmt-epub: #8657c6;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --sunken: #f1f2f4;
+    --text: #17181c;
+    --text-mid: #5f636b;
+    --text-dim: #9ca0a8;
+    --border: #e3e5e9;
+
+    --fmt-pdf: #c8453b;
+    --fmt-word: #2e68c4;
+    --fmt-powerpoint: #d06a2c;
+    --fmt-excel: #1f8454;
+    --fmt-csv: #0e8e9a;
+    --fmt-epub: #8657c6;
+  }
+}
