@@ -2,9 +2,11 @@
 /* Copyright (c) 2026 Sricharan Suresh (github.com/verycareful) */
 
 /*
- * The hero trail. The SVG fills the hero's height and is pinned to its right
- * edge; its viewBox is as wide as the marks, so the leftmost mark falls at or
- * past the hero's left edge.
+ * The hero trail. The SVG is pinned to the hero's right edge; its viewBox is
+ * as wide as the marks, so the leftmost mark falls at or past the hero's left
+ * edge. On wide screens it fills the hero's height and the text keeps to the
+ * pale left end. On narrow screens no end of it is pale enough to read over,
+ * so it becomes a band of --trail-band at the top and the text starts below.
  */
 
 .mark-trail {
@@ -14,6 +16,13 @@
   width: auto;
   max-width: none;
   pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .mark-trail {
+    inset: 0 0 auto auto;
+    height: var(--trail-band);
+  }
 }
 
 /* One set of marks per theme; the other set is not drawn. */

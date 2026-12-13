@@ -16,8 +16,10 @@ import {
 } from "../lib/trail";
 import "./MarkTrail.css";
 
-// Drawn into a positioned parent (the hero), filling its height and pinned to
-// its right edge. Both themes' marks are drawn and MarkTrail.css shows the
+// Drawn into a positioned parent (the hero) and pinned to its right edge, as
+// tall as MarkTrail.css makes it: the hero's height on wide screens, a band
+// above the text on narrow ones. The mark count comes from that drawn height
+// and the parent's width, so the trail spans the width either way. Both themes' marks are drawn and MarkTrail.css shows the
 // set that matches <html data-theme>, so the prerendered trail is right for
 // either theme before any script runs. Colours are SVG fill attributes and
 // the stagger comes from nth-child rules, so nothing needs a style attribute.
@@ -26,9 +28,10 @@ export function MarkTrail() {
   const [count, setCount] = useState(() => markCount(SERVER_SIZE.width, SERVER_SIZE.height));
 
   useEffect(() => {
-    const host = ref.current?.parentElement;
-    if (!host) return;
-    const measure = () => setCount(markCount(host.clientWidth, host.clientHeight));
+    const svg = ref.current;
+    const host = svg?.parentElement;
+    if (!svg || !host) return;
+    const measure = () => setCount(markCount(host.clientWidth, svg.getBoundingClientRect().height));
     measure();
     const sizes = new ResizeObserver(measure);
     sizes.observe(host);

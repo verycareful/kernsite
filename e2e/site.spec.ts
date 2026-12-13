@@ -152,6 +152,23 @@ test("on a wide screen the hero text keeps to the left edge, clear of the darker
   expect(counter!.x + counter!.width).toBeLessThanOrEqual(1280);
 });
 
+for (const theme of THEMES) {
+  for (const width of [320, 390, 720]) {
+    test(`home ${theme} ${width}px: the trail is a band above the hero text, spanning the width`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: HEIGHT });
+      await openIn(page, "/kernsite/", theme);
+      const trail = await page.locator(".mark-trail").boundingBox();
+      for (const selector of ["#hero-title", ".hero-lede", ".trust-strip", ".request-counter"]) {
+        const box = await page.locator(selector).boundingBox();
+        expect(box!.y, selector).toBeGreaterThanOrEqual(trail!.y + trail!.height);
+      }
+      expect(trail!.x).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
 test("on a wide screen, paragraphs use the width of their column", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: HEIGHT });
   await page.goto("/kernsite/");

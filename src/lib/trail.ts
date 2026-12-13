@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
 
 // The hero's trail: copies of the Kern mark, pinned to the right edge and as
-// tall as the hero, overlapping by a fixed step. The leftmost mark is the page
+// tall as the trail's box (the hero, or a band at its top on narrow screens),
+// overlapping by a fixed step. The leftmost mark is the page
 // background colour, so the trail fades in from nothing; each mark to its
 // right is a step along a colour ramp that ends at the brightest (dark theme)
 // or deepest (light theme) Kern tone.
