@@ -54,7 +54,7 @@
 }
 
 .hero-copy {
-  max-width: 34rem;
+  max-width: 50rem;
 }
 
 .hero h1 {
@@ -69,7 +69,6 @@
   margin: 0 0 2rem;
   color: var(--text-mid);
   font-size: 1.15rem;
-  max-width: 32rem;
 }
 
 .hero-foot {
@@ -141,7 +140,6 @@
 
 .formats {
   width: 100%;
-  max-width: 820px;
   border-collapse: collapse;
 }
 
@@ -498,7 +496,6 @@
 .faq {
   display: grid;
   gap: 0.5rem;
-  max-width: 72ch;
 }
 
 .faq details {

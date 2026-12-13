@@ -151,3 +151,12 @@ test("on a wide screen the hero text keeps to the left edge, clear of the darker
   expect(title!.x).toBeLessThanOrEqual(96);
   expect(counter!.x + counter!.width).toBeLessThanOrEqual(1280);
 });
+
+test("on a wide screen, paragraphs use the width of their column", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: HEIGHT });
+  await page.goto("/kernsite/");
+  for (const selector of [".hero-lede", ".faq details p", ".site-footer-legal"]) {
+    const box = await page.locator(selector).first().boundingBox();
+    expect(box!.width, selector).toBeGreaterThan(700);
+  }
+});

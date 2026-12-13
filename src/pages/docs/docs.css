@@ -5,7 +5,7 @@
 
 .docs-layout {
   display: grid;
-  grid-template-columns: 190px minmax(0, 72ch) 150px;
+  grid-template-columns: 190px minmax(0, 1fr) 150px;
   justify-content: center;
   gap: 2.5rem;
   max-width: 1200px;
@@ -250,7 +250,7 @@
 
 @media (max-width: 1000px) {
   .docs-layout {
-    grid-template-columns: 190px minmax(0, 72ch);
+    grid-template-columns: 190px minmax(0, 1fr);
   }
 
   .docs-toc {
