@@ -69,6 +69,10 @@ describe("the theme demo", () => {
     expect(win.querySelector(".theme-status")!.textContent).toContain(`${rows.length} items`);
     expect(win.querySelectorAll(".theme-files .theme-selected")).toHaveLength(1);
     expect(html).not.toContain("style=");
+    for (const row of rows) {
+      expect([...row.children].every((cell) => cell.tagName === "TD")).toBe(true);
+      expect(row.firstElementChild!.querySelector(".theme-name")).not.toBeNull();
+    }
   });
 
   test("choosing a preset moves the window to it", () => {

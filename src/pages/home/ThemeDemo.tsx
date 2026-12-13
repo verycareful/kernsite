@@ -118,10 +118,12 @@ export function ThemeDemo() {
               {FILES.map((f) => (
                 <tr key={f.name} className={f.name === SELECTED ? "theme-selected" : undefined}>
                   <td>
-                    <span className="theme-badge">
-                      <DemoIcon name={f.type === "Folder" ? "folder" : "file"} />
+                    <span className="theme-name">
+                      <span className="theme-badge">
+                        <DemoIcon name={f.type === "Folder" ? "folder" : "file"} />
+                      </span>
+                      {f.name}
                     </span>
-                    {f.name}
                   </td>
                   <td>{f.type}</td>
                   <td>{f.modified}</td>

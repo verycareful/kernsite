@@ -234,10 +234,15 @@
   white-space: nowrap;
 }
 
-.theme-files td:first-child {
-  display: flex;
+/* The cell stays a table cell so its rules line up with the row's other cells. */
+.theme-name {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.theme-files td {
+  vertical-align: middle;
 }
 
 .theme-files td + td {
