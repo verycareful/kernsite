@@ -48,7 +48,7 @@ describe("the demo sheet", () => {
   });
 });
 
-describe("the phone demo by keyboard", () => {
+describe("the phone demo by keyboard and pointer", () => {
   let host: HTMLDivElement;
   let root: Root;
 
@@ -121,6 +121,35 @@ describe("the phone demo by keyboard", () => {
     key(cell("B5"), "7");
     expect(host.querySelector(".phone-editor")).toBeNull();
     expect(cell("B5").textContent).toBe("1025");
+  });
+
+  test("a click on a cell opens it with its text selected, so typing replaces it", () => {
+    act(() => cell("B3").click());
+    const input = host.querySelector<HTMLInputElement>(".phone-editor")!;
+    expect(input).not.toBeNull();
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("85");
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 2]);
+    typeInto("120");
+    key(input, "Enter");
+    expect(cell("B3").textContent).toBe("120");
+    expect(cell("B4").getAttribute("tabindex")).toBe("0");
+  });
+
+  test("a click on another cell keeps the edit in progress", () => {
+    act(() => cell("A3").click());
+    const input = typeInto("Groceries");
+    act(() => input.blur());
+    act(() => cell("A4").click());
+    expect(cell("A3").textContent).toBe("Groceries");
+    expect(host.querySelector<HTMLInputElement>(".phone-editor")!.value).toBe("Travel");
+  });
+
+  test("a click on the formula cell selects it without opening an editor", () => {
+    act(() => cell("B5").click());
+    expect(host.querySelector(".phone-editor")).toBeNull();
+    expect(cell("B5").getAttribute("tabindex")).toBe("0");
+    expect(host.querySelector(".phone-cellbar")!.textContent).toContain("=SUM(B2:B4)");
   });
 
   test("Escape drops an edit", () => {

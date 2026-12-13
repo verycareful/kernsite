@@ -39,6 +39,30 @@ test("the phone demo, by keyboard only, saves B3 and changes nothing else", asyn
   await expect(counter).toHaveText("requests since this page loaded: 0");
 });
 
+test("on a touch phone, a tap opens a cell and the typed number replaces it", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  await page.goto(HOME);
+  const grid = page.getByRole("grid");
+  await grid.locator('[data-cell="B4"]').tap();
+  const editor = page.getByRole("textbox", { name: "Edit B4" });
+  await expect(editor).toBeFocused();
+  await page.keyboard.type("55");
+  await page.keyboard.press("Enter");
+  await expect(grid.locator('[data-cell="B4"]')).toHaveText("55");
+  await page.getByRole("button", { name: "Save" }).tap();
+  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toHaveText(
+    "Saved to /Download/budget.xlsx"
+  );
+  await context.close();
+});
+
 test("the download link is the release APK with its label", async ({ page }) => {
   await page.goto(HOME);
   const link = page.locator("#android a.button");

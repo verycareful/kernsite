@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import {
   cellAt,
   cellRef,
@@ -21,8 +21,10 @@ const isPrintable = (e: KeyboardEvent) =>
 
 // Kern's spreadsheet editor on a phone, drawn in markup: a grid with roving
 // focus (arrows move, typing replaces the cell, Enter or Tab keeps the edit,
-// Escape drops it), the cell bar above it and a Save button. Saving writes
-// nothing anywhere; it only says where Kern would save the file.
+// Escape drops it), the cell bar above it and a Save button. A click or tap
+// opens a cell with its text selected, so a phone's own keyboard can replace
+// it. Saving writes nothing anywhere; it only says where Kern would save the
+// file.
 export function PhoneDemo() {
   const [sheet, setSheet] = useState(INITIAL_SHEET);
   const [pos, setPos] = useState(START);
@@ -32,14 +34,18 @@ export function PhoneDemo() {
   const cells = useRef(new Map<string, HTMLTableCellElement>());
   const editor = useRef<HTMLInputElement>(null);
   const moved = useRef(false);
+  const selectOnOpen = useRef(false);
 
   const selected = cellAt(sheet, pos);
   const ref = cellRef(pos);
 
   useEffect(() => {
-    if (draft !== null) editor.current?.focus();
-    else if (moved.current) cells.current.get(ref)?.focus();
+    if (draft !== null) {
+      editor.current?.focus();
+      if (selectOnOpen.current) editor.current?.select();
+    } else if (moved.current) cells.current.get(ref)?.focus();
     moved.current = false;
+    selectOnOpen.current = false;
   }, [draft, ref]);
 
   function commit() {
@@ -65,6 +71,16 @@ export function PhoneDemo() {
     } else if ((e.key === "Enter" || e.key === "F2") && isEditable(sheet, pos)) {
       e.preventDefault();
       setDraft(selected.value);
+    }
+  }
+
+  function onCellClick(e: MouseEvent<HTMLTableCellElement>, here: Position) {
+    // A click inside the open editor places the caret; it does not reopen it.
+    if (e.target !== e.currentTarget) return;
+    setPos(here);
+    if (isEditable(sheet, here)) {
+      selectOnOpen.current = true;
+      setDraft(cellAt(sheet, here).value);
     }
   }
 
@@ -141,6 +157,7 @@ export function PhoneDemo() {
                       aria-label={`${name}: ${cell.value}${cell.formula ? `, formula ${cell.formula}` : ""}`}
                       data-cell={name}
                       onFocus={() => setPos(here)}
+                      onClick={(e) => onCellClick(e, here)}
                       onKeyDown={onCellKey}
                     >
                       {isSelected && draft !== null ? (
