@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { COMPETITORS } from "../../../e2e/helpers";
 import { FOLLOW_PATHS, FollowOneFile } from "./FollowOneFile";
 import { Formats } from "./Formats";
+import { Kernkraft } from "./Kernkraft";
 
 const plain = (html: string) => html.replaceAll("<!-- -->", "");
 
@@ -29,5 +30,15 @@ describe("What Kern opens", () => {
     expect(html.match(/<tr>/g)?.length).toBe(9);
     expect(html).toContain(".xlsx .xls");
     expect(html).toContain('class="avail avail-coming">Coming');
+  });
+});
+
+describe("The core underneath", () => {
+  const html = plain(renderToString(<Kernkraft />)).replaceAll("&#x27;", "'");
+
+  test("says Kern Android still opens most formats with Apache POI", () => {
+    expect(html).toContain("Kern Android uses it for PDFs");
+    expect(html).toContain("Apache POI");
+    expect(html).not.toContain("does everything");
   });
 });

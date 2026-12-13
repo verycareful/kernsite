@@ -9,11 +9,11 @@ export function Kernkraft({ core = RELEASES.core }: { core?: CoreRef }) {
   const source = githubUrl(REPOS.core, `/tree/${core.ref}`);
   return (
     <section id="kernkraft" className="home-section" aria-labelledby="kernkraft-title">
-      <h2 id="kernkraft-title">One core underneath</h2>
+      <h2 id="kernkraft-title">The core underneath</h2>
       <p>
-        Both apps are built on kernkraft, a Rust library that does everything that touches your
-        files: reading and writing the formats, its own PDF engine, and saving, trash, copy and
-        move. It has no interface and no network access.
+        kernkraft is Kern&apos;s core, a Rust library with no interface and no network access. It
+        has its own PDF engine and handles saving, trash, copy and move. Kern Desktop is built on
+        it. Kern Android uses it for PDFs and, for now, opens the other formats with Apache POI.
       </p>
       <p>
         <a href={`${DOCS_PATH}#${CORE_DOC}`}>Read about kernkraft</a> or{" "}
