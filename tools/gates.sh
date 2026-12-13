@@ -27,8 +27,8 @@ gate "no em dashes or double hyphens" python3 -I tools/check_prose.py
 gate "types" npm run --silent typecheck
 gate "lint" npm run --silent lint
 gate "format" npm run --silent format:check
-gate "unit tests" npx vitest run
 gate "build" npm run --silent build
+gate "unit tests" env KERNSITE_REQUIRE_DIST=1 npx vitest run
 if [[ $run_e2e -eq 1 ]]; then
     gate "browser tests" npx playwright test
 else

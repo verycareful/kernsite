@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
-import { createRoot } from "react-dom/client";
+import { hydrate } from "../../entry-client";
+import { HomeRoot } from "./HomeRoot";
 
-const root = document.getElementById("root");
-if (root) createRoot(root).render(<h1>Kern</h1>);
+hydrate(<HomeRoot />);
