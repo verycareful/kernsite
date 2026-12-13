@@ -6,6 +6,7 @@
 # Prints the version label first, so a captured run shows which tree it tested.
 # Usage: tools/gates.sh [--no-e2e]
 #   --no-e2e  skips the Playwright specs, for a machine with no browser.
+# KERNSITE_CONTENT=fixtures builds from tools/content/fixtures/ instead of GitHub.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
