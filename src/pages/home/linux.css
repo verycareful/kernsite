@@ -8,7 +8,6 @@
   --demo-surface: #181b21;
   --demo-text: #e6e8ee;
   --demo-accent: #6c9ef8;
-  --demo-on-accent: #000000;
   --demo-font: "IBM Plex Mono";
   --demo-radius: 0px;
 }
@@ -18,7 +17,6 @@
   --demo-surface: #ffffff;
   --demo-text: #1f1f23;
   --demo-accent: #1c71d8;
-  --demo-on-accent: #ffffff;
   --demo-font: system-ui;
   --demo-radius: 12px;
 }
@@ -28,7 +26,6 @@
   --demo-surface: #fffaf2;
   --demo-text: #3b2f25;
   --demo-accent: #a0522d;
-  --demo-on-accent: #ffffff;
   --demo-font: "Sora";
   --demo-radius: 8px;
 }
@@ -38,7 +35,6 @@
   --demo-surface: #000000;
   --demo-text: #ffffff;
   --demo-accent: #ffd700;
-  --demo-on-accent: #000000;
   --demo-font: "Outfit";
   --demo-radius: 6px;
 }
@@ -47,6 +43,7 @@
 
 .theme-demo {
   margin: 0;
+  container-type: inline-size;
 }
 
 .theme-choices {
@@ -70,74 +67,216 @@
   cursor: pointer;
 }
 
+/*
+ * Kern Desktop's layout: a sidebar of places, then a column of tabs, toolbar,
+ * path, file list and status bar. Each preset sets the base colours; the dim
+ * text, rules and the accent's soft fill are mixed from them, as Kern derives
+ * its own from the system theme.
+ */
 .theme-window {
+  --demo-dim: color-mix(in srgb, var(--demo-text) 45%, var(--demo-bg));
+  --demo-rule: color-mix(in srgb, var(--demo-text) 14%, var(--demo-bg));
+  --demo-soft: color-mix(in srgb, var(--demo-accent) 20%, var(--demo-bg));
+
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--demo-radius);
   background: var(--demo-bg);
   color: var(--demo-text);
   font-family: var(--demo-font), system-ui, sans-serif;
-  font-size: 0.875rem;
+  font-size: 0.78rem;
+  line-height: 1.3;
 }
 
 .theme-window[data-preset="high-contrast"] {
   border-color: var(--demo-text);
 }
 
-.theme-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--demo-surface);
-  border-bottom: 1px solid color-mix(in srgb, var(--demo-text) 15%, transparent);
-}
-
-.theme-crumb {
-  flex: 1;
-}
-
-.theme-tool {
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--demo-radius);
-  background: var(--demo-accent);
-  color: var(--demo-on-accent);
-}
-
-.theme-body {
-  display: grid;
-  grid-template-columns: minmax(7rem, 1fr) 3fr;
-  min-height: 12rem;
+.theme-icon {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
 .theme-sidebar {
-  margin: 0;
-  padding: 0.5rem;
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 0.5rem;
   background: var(--demo-surface);
+  border-right: 1px solid var(--demo-rule);
 }
 
-.theme-sidebar li,
-.theme-files li {
-  padding: 0.3rem 0.5rem;
+.theme-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0.4rem 0.6rem;
+  font-family: "Quicksand", system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.theme-label {
+  margin: 0.5rem 0.4rem 0.2rem;
+  color: var(--demo-dim);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.theme-places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theme-places li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.4rem;
   border-radius: var(--demo-radius);
 }
 
-.theme-sidebar .theme-here {
-  background: var(--demo-accent);
-  color: var(--demo-on-accent);
+.theme-places .theme-here {
+  background: var(--demo-soft);
+  color: var(--demo-accent);
+}
+
+.theme-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.theme-tabs,
+.theme-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--demo-rule);
+}
+
+.theme-tabs {
+  background: var(--demo-surface);
+}
+
+.theme-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--demo-rule);
+  border-radius: var(--demo-radius);
+  background: var(--demo-bg);
+  font-weight: 500;
+}
+
+.theme-spacer {
+  flex: 1;
+}
+
+.theme-tools {
+  color: color-mix(in srgb, var(--demo-text) 75%, var(--demo-bg));
+}
+
+.theme-rule {
+  align-self: stretch;
+  width: 1px;
+  background: var(--demo-rule);
+}
+
+.theme-on {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: var(--demo-radius);
+  background: var(--demo-soft);
+  color: var(--demo-accent);
+}
+
+.theme-path {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--demo-rule);
+}
+
+.theme-chevron {
+  color: var(--demo-dim);
 }
 
 .theme-files {
-  margin: 0;
-  padding: 0.5rem;
-  list-style: none;
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.theme-files li {
+.theme-files th {
+  padding: 0.4rem 0.75rem;
+  color: var(--demo-dim);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.theme-files th:first-child {
+  color: var(--demo-accent);
+}
+
+.theme-files td {
+  padding: 0.28rem 0.75rem;
+  border-top: 1px solid var(--demo-rule);
+  white-space: nowrap;
+}
+
+.theme-files td:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-files td + td {
+  color: var(--demo-dim);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+}
+
+.theme-files .theme-selected td {
+  border-top-color: var(--demo-accent);
+  border-bottom: 1px solid var(--demo-accent);
+}
+
+.theme-badge {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: var(--demo-radius);
+  background: var(--demo-soft);
+  color: var(--demo-accent);
+}
+
+.theme-status {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  margin-top: auto;
+  padding: 0.35rem 0.75rem;
+  border-top: 1px solid var(--demo-rule);
+  background: var(--demo-surface);
+  color: var(--demo-dim);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.65rem;
+}
+
+/* On a narrow column the Type column goes, as Kern drops columns that do not fit. */
+@container (max-width: 30rem) {
+  .theme-files th:nth-child(2),
+  .theme-files td:nth-child(2) {
+    display: none;
+  }
 }
 
 .theme-demo figcaption {

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { contrast, DEMO_FONTS, onAccent, THEME_PRESETS } from "./themePresets";
+import { contrast, DEMO_FONTS, THEME_PRESETS } from "./themePresets";
 
 const AA = 4.5;
 const css = readFileSync(new URL("../pages/home/linux.css", import.meta.url), "utf8");
@@ -30,10 +30,6 @@ describe("theme presets", () => {
     expect(contrast(p.text, p.surface)).toBeGreaterThanOrEqual(AA);
   });
 
-  test.each(THEME_PRESETS)("$id: the accent's on-colour passes AA", (p) => {
-    expect(contrast(onAccent(p.accent), p.accent)).toBeGreaterThanOrEqual(AA);
-  });
-
   test.each(THEME_PRESETS)("$id: uses a font the site already serves", (p) => {
     expect(DEMO_FONTS).toContain(p.font);
   });
@@ -46,7 +42,6 @@ describe("theme presets", () => {
       "--demo-surface": p.surface,
       "--demo-text": p.text,
       "--demo-accent": p.accent,
-      "--demo-on-accent": onAccent(p.accent),
       "--demo-font": quoted(p.font),
       "--demo-radius": `${p.radius}px`,
     });

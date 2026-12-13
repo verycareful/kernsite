@@ -54,6 +54,23 @@ describe("the Linux section", () => {
 });
 
 describe("the theme demo", () => {
+  test("draws Kern Desktop's window: places, tabs and toolbar, path, file list, status bar", () => {
+    const html = plain(renderToString(<ThemeDemo />));
+    const win = new DOMParser().parseFromString(html, "text/html").querySelector(".theme-window")!;
+    const places = [...win.querySelectorAll(".theme-places li")].map((li) => li.textContent);
+    expect(places.slice(0, 3)).toEqual(["Home", "Documents", "Downloads"]);
+    expect(win.querySelector(".theme-places .theme-here")!.textContent).toBe("Home");
+    expect(win.querySelector(".theme-tab")!.textContent).toContain("you");
+    expect(win.querySelectorAll(".theme-tools svg").length).toBeGreaterThanOrEqual(6);
+    expect(win.querySelector(".theme-path")!.textContent).toMatch(/home.*you/);
+    const heads = [...win.querySelectorAll(".theme-files th")].map((th) => th.textContent);
+    expect(heads).toEqual(["Name", "Type", "Modified"]);
+    const rows = win.querySelectorAll(".theme-files tbody tr");
+    expect(win.querySelector(".theme-status")!.textContent).toContain(`${rows.length} items`);
+    expect(win.querySelectorAll(".theme-files .theme-selected")).toHaveLength(1);
+    expect(html).not.toContain("style=");
+  });
+
   test("choosing a preset moves the window to it", () => {
     const host = document.createElement("div");
     document.body.append(host);
