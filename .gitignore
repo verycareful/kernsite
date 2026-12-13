@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
+
+# Node, Vite and the prerender
+node_modules/
+/dist/
+/dist-ssr/
+/.content/
+/test-results/
+/playwright-report/
+
+# Local only: never published
+CLAUDE.md
+changes_version.md
+/local/
+
+# Python bytecode from tools/ tests
+__pycache__/
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
