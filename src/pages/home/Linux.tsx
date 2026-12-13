@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
 import { RELEASES, type Release } from "../../data/releases";
-import { REPOS } from "../../data/repos";
+import { CopyButton } from "../../components/CopyButton";
+import { blobUrl, REPOS } from "../../data/repos";
 import "./linux.css";
 import { ThemeDemo } from "./ThemeDemo";
 
 export const INSTALL_COMMAND = `curl -fsSL https://raw.githubusercontent.com/${REPOS.linux}/main/install.sh | bash`;
+
+export const INSTALL_SCRIPT_URL = blobUrl(REPOS.linux, "main", "install.sh");
 
 export const BUILD_STEPS = [
   `git clone https://github.com/${REPOS.linux}.git`,
@@ -14,17 +17,15 @@ export const BUILD_STEPS = [
   "npx tauri build --bundles deb",
 ];
 
+// Packages first; the one-command install follows with a link to read the
+// script before running it, and the command shows whole, wrapped, with a Copy
+// button.
 function Install({ release }: { release: Release }) {
   const { deb, appimage } = release.assets;
   return (
     <>
-      <p>Install or update with one command:</p>
-      <pre>
-        <code>{INSTALL_COMMAND}</code>
-      </pre>
       <p>
-        The installer checks every file against the release&apos;s checksums before it installs
-        anything. Or download a package from <a href={release.url}>the {release.tag} release</a>:
+        Download a package from <a href={release.url}>the {release.tag} release</a>:
       </p>
       <ul className="linux-downloads">
         {deb ? (
@@ -38,6 +39,17 @@ function Install({ release }: { release: Release }) {
           </li>
         ) : null}
       </ul>
+      <p>
+        Or install and update with one command. You can{" "}
+        <a href={INSTALL_SCRIPT_URL}>read install.sh</a> before you run it; it checks every file
+        against the release&apos;s checksums before it installs anything.
+      </p>
+      <div className="install-command">
+        <pre>
+          <code>{INSTALL_COMMAND}</code>
+        </pre>
+        <CopyButton text={INSTALL_COMMAND} label="Copy the install command" />
+      </div>
     </>
   );
 }

@@ -179,3 +179,31 @@
   padding: 0;
   list-style: none;
 }
+
+/* The command wraps so all of it shows, with the Copy button beside it. */
+.install-command {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.install-command pre {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copy-button {
+  flex: none;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.copy-status {
+  color: var(--text-mid);
+  font-size: 0.875rem;
+}

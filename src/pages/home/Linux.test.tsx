@@ -4,10 +4,12 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import { RELEASES } from "../../data/releases";
 import { THEME_PRESETS } from "../../data/themePresets";
-import { INSTALL_COMMAND, Linux } from "./Linux";
+import { blobUrl, REPOS } from "../../data/repos";
+import { COPIED_LABEL, COPY_LABEL, CopyButton } from "../../components/CopyButton";
+import { INSTALL_COMMAND, INSTALL_SCRIPT_URL, Linux } from "./Linux";
 import { ThemeDemo } from "./ThemeDemo";
 
 declare global {
@@ -35,6 +37,14 @@ describe("the Linux section", () => {
     expect(html).not.toContain("First release coming soon");
   });
 
+  test("the packages come before the command, and the script can be read first", () => {
+    const html = plain(renderToString(<Linux />));
+    expect(html.indexOf(".deb")).toBeLessThan(html.indexOf(INSTALL_COMMAND));
+    expect(INSTALL_SCRIPT_URL).toBe(blobUrl(REPOS.linux, "main", "install.sh"));
+    expect(html).toContain(`href="${INSTALL_SCRIPT_URL}"`);
+    expect(html.indexOf(INSTALL_SCRIPT_URL)).toBeLessThan(html.indexOf(INSTALL_COMMAND));
+  });
+
   test("with no release: coming soon and the build steps", () => {
     const html = plain(renderToString(<Linux release={null} />));
     expect(html).toContain("First release coming soon");
@@ -55,6 +65,50 @@ describe("the theme demo", () => {
       act(() => host.querySelector<HTMLInputElement>(`input[value="${p.id}"]`)!.click());
       expect(win.getAttribute("data-preset")).toBe(p.id);
     }
+    act(() => root.unmount());
+    host.remove();
+  });
+});
+
+describe("the copy button", () => {
+  test("is hidden in the prerendered page, where it cannot work without a script", () => {
+    const html = renderToString(<CopyButton text="x" label="Copy the command" />);
+    expect(html).toContain("hidden");
+  });
+
+  test("copies the text and says so, then reads Copy again", async () => {
+    const copied: string[] = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (t: string) => void copied.push(t) },
+    });
+    vi.useFakeTimers();
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<CopyButton text={INSTALL_COMMAND} label="Copy the command" />));
+    const button = host.querySelector("button")!;
+    expect(button.hidden).toBe(false);
+    expect(button.getAttribute("aria-label")).toBe("Copy the command");
+    expect(button.textContent).toBe(COPY_LABEL);
+    await act(async () => button.click());
+    expect(copied).toEqual([INSTALL_COMMAND]);
+    expect(button.textContent).toBe(COPIED_LABEL);
+    expect(host.querySelector('[role="status"]')!.textContent).toBe("Copied to the clipboard");
+    act(() => vi.runAllTimers());
+    expect(button.textContent).toBe(COPY_LABEL);
+    vi.useRealTimers();
+    act(() => root.unmount());
+    host.remove();
+  });
+
+  test("without a clipboard it stays hidden", () => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<CopyButton text="x" label="Copy the command" />));
+    expect(host.querySelector("button")!.hidden).toBe(true);
     act(() => root.unmount());
     host.remove();
   });
