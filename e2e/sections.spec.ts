@@ -11,8 +11,9 @@ test.describe("with scripts off", () => {
     await page.goto("/kernsite/");
     const section = page.locator("#follow");
     for (const path of FOLLOW_PATHS) {
-      await expect(section.getByText(path.title)).toBeVisible();
-      for (const step of path.steps) await expect(section.getByText(step.text)).toBeVisible();
+      const figure = section.locator(`.follow-path-${path.id}`);
+      await expect(figure.getByText(path.title)).toBeVisible();
+      for (const step of path.steps) await expect(figure.getByText(step.text)).toBeVisible();
     }
   });
 });
