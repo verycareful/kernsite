@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
+import { expect, test } from "@playwright/test";
+
+const HOME = "/kernsite/";
+const counter = (page: import("@playwright/test").Page) => page.locator(".request-counter");
+
+test("the counter reads 0 after load and counts a later request", async ({ page }) => {
+  await page.goto(HOME);
+  await expect(counter(page)).toHaveText("requests since this page loaded: 0");
+  await page.evaluate(() => {
+    const img = document.createElement("img");
+    img.src = "/kernsite/favicon.svg?x";
+    document.body.append(img);
+  });
+  await expect(counter(page)).toHaveText("requests since this page loaded: 1");
+});
+
+test("a back/forward cache restore keeps the count", async ({ page }) => {
+  await page.goto(HOME);
+  await expect(counter(page)).toHaveText("requests since this page loaded: 0");
+  await page.evaluate(() => {
+    const img = document.createElement("img");
+    img.src = "/kernsite/favicon.svg?x";
+    document.body.append(img);
+  });
+  await expect(counter(page)).toHaveText("requests since this page loaded: 1");
+  await page.goto("/kernsite/docs/");
+  await page.goBack();
+  await expect(counter(page)).toHaveText("requests since this page loaded: 1");
+});
+
+test("Get Kern leads to the platforms", async ({ page }) => {
+  await page.goto(HOME);
+  await page.getByRole("link", { name: "Get Kern" }).click();
+  await expect(page).toHaveURL(/#get$/);
+  await expect(page.getByRole("heading", { name: "Kern for Android" })).toBeInViewport();
+});
+
+test.describe("with scripts off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the headline and trust strip are in the HTML, the counter is not shown", async ({
+    page,
+  }) => {
+    await page.goto(HOME);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Your documents stay on your device."
+    );
+    await expect(
+      page.getByRole("list", { name: "What Kern does not do" }).getByRole("link")
+    ).toHaveCount(6);
+    await expect(counter(page)).toBeHidden();
+  });
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the trail's marks have no running animation", async ({ page }) => {
+    await page.goto(HOME);
+    const running = await page.evaluate(
+      () => document.getAnimations().filter((a) => a.playState === "running").length
+    );
+    expect(running).toBe(0);
+  });
+});

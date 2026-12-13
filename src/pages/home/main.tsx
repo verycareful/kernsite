@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
+import { hydrate } from "../../entry-client";
+import { HomeRoot } from "./HomeRoot";
+
+hydrate(<HomeRoot />);

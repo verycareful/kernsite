@@ -1,0 +1,645 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (c) 2026 Sricharan Suresh (github.com/verycareful) */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button-primary:hover {
+  background: #344c75;
+}
+
+/*
+ * Hero: headline at the left edge, the trail behind it on the right. The
+ * trail's palest marks sit at the left, so the text keeps to that edge at
+ * every width rather than centring with the sections below. At 720px and
+ * under the trail is a band at the top (MarkTrail.css) and the text starts
+ * below it.
+ */
+
+.hero {
+  --trail-band: 7.5rem;
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(560px, 82vh, 820px);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  min-height: inherit;
+  padding: clamp(3rem, 10vh, 7rem) clamp(1.25rem, 4vw, 4rem) 1.75rem;
+}
+
+.hero-copy {
+  max-width: 50rem;
+}
+
+.hero h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.hero-lede {
+  margin: 0 0 2rem;
+  color: var(--text-mid);
+  font-size: 1.15rem;
+}
+
+.hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 3rem;
+}
+
+.trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.trust-strip a {
+  color: var(--text-mid);
+  text-decoration: none;
+}
+
+.trust-strip a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.request-counter {
+  margin: 0;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.request-counter-value {
+  color: var(--text);
+}
+
+/* Sections below the hero */
+
+.home-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5rem 1.25rem 0;
+  scroll-margin-top: 1rem;
+}
+
+.home-section h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .hero {
+    min-height: 0;
+  }
+
+  .hero-inner {
+    padding-top: calc(var(--trail-band) + 2.5rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* What Kern opens */
+
+.formats-scroll {
+  overflow-x: auto;
+}
+
+.formats {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.formats th,
+.formats td {
+  padding: 0.7rem 1rem 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.formats thead th {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.formats tbody th {
+  font-weight: 500;
+}
+
+.formats-ext {
+  color: var(--text-mid);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+
+.formats-note {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.fmt-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.6rem;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.fmt-excel {
+  background: var(--fmt-excel);
+}
+
+.fmt-csv {
+  background: var(--fmt-csv);
+}
+
+.fmt-word {
+  background: var(--fmt-word);
+}
+
+.fmt-powerpoint {
+  background: var(--fmt-powerpoint);
+}
+
+.fmt-pdf {
+  background: var(--fmt-pdf);
+}
+
+.fmt-epub {
+  background: var(--fmt-epub);
+}
+
+.avail-yes {
+  color: var(--text);
+}
+
+.avail-coming,
+.avail-no {
+  color: var(--text-dim);
+}
+
+/* Follow one file: two lanes per journey, split by a dashed line. Each
+ * step row is the full width of the lanes, so the dashed line sits at 50%
+ * of the row and a lane's centre sits a quarter of the way into its column.
+ * Connectors start in the row gap above a step, which is where the previous
+ * card ends whatever its height. */
+
+.follow-paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.5rem;
+}
+
+.follow-path {
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.follow-title {
+  margin-bottom: 1.1rem;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.follow-lanes {
+  --lane-gap: 2.75rem;
+  --row-gap: 1rem;
+  --lane-centre: calc((100% - var(--lane-gap)) / 4);
+  --hop-colour: var(--fmt-word);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--lane-gap);
+  row-gap: 0.75rem;
+}
+
+.follow-path-cloud .follow-lanes {
+  --hop-colour: var(--fmt-pdf);
+}
+
+.follow-lanes::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 2px dashed var(--border);
+}
+
+.follow-lane {
+  grid-row: 1;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.follow-lane-device {
+  grid-column: 1;
+}
+
+.follow-lane-remote {
+  grid-column: 2;
+}
+
+.follow-steps {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  gap: var(--row-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.follow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--lane-gap);
+  counter-increment: step;
+}
+
+.follow-card {
+  position: relative;
+  display: block;
+  padding: 0.6rem 0.75rem 0.6rem 2.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.follow-card::before {
+  content: counter(step);
+  position: absolute;
+  top: 0.62rem;
+  left: 0.7rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-mid);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.2rem;
+  text-align: center;
+}
+
+.follow-on-device .follow-card {
+  grid-column: 1;
+}
+
+.follow-on-remote .follow-card {
+  grid-column: 2;
+  border-color: color-mix(in srgb, var(--fmt-pdf) 55%, var(--border));
+}
+
+.follow-path-kern .follow-card {
+  border-color: color-mix(in srgb, var(--fmt-word) 45%, var(--border));
+}
+
+.follow-note {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--fmt-pdf);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.follow-empty {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--text-mid);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.follow-stay::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--row-gap));
+  height: var(--row-gap);
+  border-left: 2px solid color-mix(in srgb, var(--hop-colour) 55%, var(--border));
+}
+
+.follow-on-device.follow-stay::before {
+  left: calc(var(--lane-centre) - 1px);
+}
+
+.follow-on-remote.follow-stay::before {
+  right: calc(var(--lane-centre) - 1px);
+}
+
+.follow-hop {
+  position: absolute;
+  top: calc(-1 * var(--row-gap));
+  bottom: 50%;
+  border-bottom: 2px dashed var(--hop-colour);
+}
+
+.follow-hop-out {
+  left: calc(var(--lane-centre) - 1px);
+  right: calc(50% - var(--lane-gap) / 2);
+  border-left: 2px dashed var(--hop-colour);
+  border-bottom-left-radius: var(--radius-s);
+}
+
+.follow-hop-back {
+  left: calc(50% - var(--lane-gap) / 2);
+  right: calc(var(--lane-centre) - 1px);
+  border-right: 2px dashed var(--hop-colour);
+  border-bottom-right-radius: var(--radius-s);
+}
+
+.follow-hop::after {
+  content: "";
+  position: absolute;
+  bottom: calc(-1px - 0.25rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid var(--hop-colour);
+  border-right: 2px solid var(--hop-colour);
+}
+
+.follow-hop-out::after {
+  right: 1px;
+  transform: rotate(45deg);
+}
+
+.follow-hop-back::after {
+  left: 1px;
+  transform: rotate(-135deg);
+}
+
+@media (max-width: 640px) {
+  .follow-path {
+    padding: 1rem;
+  }
+
+  .follow-lanes {
+    --lane-gap: 1.75rem;
+  }
+
+  .follow-card {
+    padding: 0.55rem 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .follow-card::before {
+    position: static;
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+}
+
+/* Android: the phone demo beside the download */
+
+.android-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.android-get {
+  flex: 1 1 18rem;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.android-notes {
+  margin: 0;
+  color: var(--text-mid);
+}
+
+.phone {
+  margin: 0;
+  flex: 0 1 20rem;
+  max-width: 100%;
+}
+
+.phone-screen {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-l) * 2);
+  background: var(--surface);
+}
+
+.phone-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.phone-title {
+  font-weight: 500;
+}
+
+.phone-dirty {
+  color: var(--text-mid);
+  font-weight: 400;
+}
+
+.phone-save {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--fmt-excel);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.phone-cellbar {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.phone-ref {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.phone-eq {
+  color: var(--text-dim);
+}
+
+.phone-grid {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-grid th {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.phone-grid td,
+.phone-grid th {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.45rem;
+}
+
+.phone-corner {
+  width: 1.75rem;
+}
+
+.phone-cell {
+  min-width: 5rem;
+}
+
+.phone-selected {
+  box-shadow: inset 0 0 0 2px var(--fmt-excel);
+}
+
+.phone-formula {
+  color: var(--text-mid);
+}
+
+.phone-editor {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.phone-status {
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
+  color: var(--text-mid);
+  font-size: 0.875rem;
+}
+
+.phone figcaption {
+  margin-top: 0.5rem;
+  color: var(--text-mid);
+  font-size: 0.875rem;
+}
+
+/* The permission sheet, shown only once approved */
+
+.permission-sheet {
+  margin: 2rem 0 0;
+}
+
+.permissions {
+  border-collapse: collapse;
+}
+
+.permissions th,
+.permissions td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.permission-sheet figcaption {
+  margin-top: 0.5rem;
+  color: var(--text-mid);
+  font-size: 0.875rem;
+}
+
+/* FAQ */
+
+.faq {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.faq details {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0;
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.faq p {
+  margin: 0.5rem 0 0;
+  color: var(--text-mid);
+}

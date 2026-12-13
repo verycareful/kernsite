@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
+import { useEffect, useRef, useState } from "react";
+import {
+  LOGO_PATH,
+  LOGO_W,
+  MARK_H,
+  MARK_PATH,
+  RAMP_DARK,
+  RAMP_LIGHT,
+  SERVER_SIZE,
+  STEP,
+  markCount,
+  rampColours,
+  trailWidth,
+} from "../lib/trail";
+import "./MarkTrail.css";
+
+// Drawn into a positioned parent (the hero) and pinned to its right edge, as
+// tall as MarkTrail.css makes it: the hero's height on wide screens, a band
+// above the text on narrow ones. The mark count comes from that drawn height
+// and the parent's width, so the trail spans the width either way. Both themes' marks are drawn and MarkTrail.css shows the
+// set that matches <html data-theme>, so the prerendered trail is right for
+// either theme before any script runs. Colours are SVG fill attributes and
+// the stagger comes from nth-child rules, so nothing needs a style attribute.
+export function MarkTrail() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [count, setCount] = useState(() => markCount(SERVER_SIZE.width, SERVER_SIZE.height));
+
+  useEffect(() => {
+    const svg = ref.current;
+    const host = svg?.parentElement;
+    if (!svg || !host) return;
+    const measure = () => setCount(markCount(host.clientWidth, svg.getBoundingClientRect().height));
+    measure();
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(host);
+    return () => sizes.disconnect();
+  }, []);
+
+  const width = trailWidth(count);
+  const sets = [
+    ["dark", rampColours(RAMP_DARK, count)],
+    ["light", rampColours(RAMP_LIGHT, count)],
+  ] as const;
+
+  return (
+    <svg
+      ref={ref}
+      className="mark-trail"
+      viewBox={`0 0 ${width} ${MARK_H}`}
+      preserveAspectRatio="xMaxYMid meet"
+      aria-hidden="true"
+      focusable="false"
+      data-marks={count}
+    >
+      <defs>
+        <path id="kern-mark" d={MARK_PATH} />
+      </defs>
+      {sets.map(([name, colours]) => (
+        <g key={name} className={`trail-marks trail-marks-${name}`}>
+          {colours.map((fill, i) => (
+            <use key={i} className="trail-mark" href="#kern-mark" x={i * STEP} fill={fill} />
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+// The uncut mark, for the nav. Takes the current text colour.
+export function Logo({ size }: { size: number }) {
+  return (
+    <svg
+      className="kern-logo"
+      viewBox={`0 0 ${LOGO_W} ${MARK_H}`}
+      width={(size * LOGO_W) / MARK_H}
+      height={size}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={LOGO_PATH} fill="currentColor" />
+    </svg>
+  );
+}
