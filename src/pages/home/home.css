@@ -220,8 +220,10 @@
 }
 
 /* Follow one file: two lanes per journey, split by a dashed line. Each
- * step row is the full width of the lanes, so the line sits at 50% of the
- * row and a crossing arrow centred there spans exactly the gap. */
+ * step row is the full width of the lanes, so the dashed line sits at 50%
+ * of the row and a lane's centre sits a quarter of the way into its column.
+ * Connectors start in the row gap above a step, which is where the previous
+ * card ends whatever its height. */
 
 .follow-paths {
   display: grid;
@@ -246,6 +248,8 @@
 
 .follow-lanes {
   --lane-gap: 2.75rem;
+  --row-gap: 1rem;
+  --lane-centre: calc((100% - var(--lane-gap)) / 4);
   --hop-colour: var(--fmt-word);
   position: relative;
   display: grid;
@@ -286,7 +290,7 @@
   grid-column: 1 / -1;
   grid-row: 2;
   display: grid;
-  gap: 0.75rem;
+  gap: var(--row-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -365,44 +369,61 @@
   text-align: center;
 }
 
+.follow-stay::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--row-gap));
+  height: var(--row-gap);
+  border-left: 2px solid color-mix(in srgb, var(--hop-colour) 55%, var(--border));
+}
+
+.follow-on-device.follow-stay::before {
+  left: calc(var(--lane-centre) - 1px);
+}
+
+.follow-on-remote.follow-stay::before {
+  right: calc(var(--lane-centre) - 1px);
+}
+
 .follow-hop {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--lane-gap);
-  height: 0.75rem;
-  overflow: visible;
-  transform: translate(-50%, -50%);
+  top: calc(-1 * var(--row-gap));
+  bottom: 50%;
+  border-bottom: 2px dashed var(--hop-colour);
+}
+
+.follow-hop-out {
+  left: calc(var(--lane-centre) - 1px);
+  right: calc(50% - var(--lane-gap) / 2);
+  border-left: 2px dashed var(--hop-colour);
+  border-bottom-left-radius: var(--radius-s);
 }
 
 .follow-hop-back {
-  transform: translate(-50%, -50%) scaleX(-1);
+  left: calc(50% - var(--lane-gap) / 2);
+  right: calc(var(--lane-centre) - 1px);
+  border-right: 2px dashed var(--hop-colour);
+  border-bottom-right-radius: var(--radius-s);
 }
 
-.follow-hop-line,
-.follow-hop-head {
-  fill: none;
-  stroke: var(--hop-colour);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.follow-hop::after {
+  content: "";
+  position: absolute;
+  bottom: calc(-1px - 0.25rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid var(--hop-colour);
+  border-right: 2px solid var(--hop-colour);
 }
 
-.follow-hop-line {
-  stroke-dasharray: 5 4;
-  animation: follow-move 0.9s linear infinite;
+.follow-hop-out::after {
+  right: 1px;
+  transform: rotate(45deg);
 }
 
-@keyframes follow-move {
-  to {
-    stroke-dashoffset: -9;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .follow-hop-line {
-    animation: none;
-  }
+.follow-hop-back::after {
+  left: 1px;
+  transform: rotate(-135deg);
 }
 
 @media (max-width: 640px) {

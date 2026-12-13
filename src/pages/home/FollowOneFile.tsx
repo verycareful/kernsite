@@ -3,10 +3,10 @@
 
 // Two journeys of the same file, drawn in two lanes: the reader's device and
 // someone else's computer. Each step sits in the lane where the file is at
-// that moment, and a step that moves the file across the dashed line carries
-// an arrow. The words are HTML, so they read the same with scripts or styles
-// off; the lanes and arrows are decoration, and their motion is CSS that
-// stops under reduced motion.
+// that moment. A connector joins each step to the one before it: a short
+// line within a lane, or an elbow arrow from the previous card across the
+// dashed line. The words are HTML, so they read the same with scripts or
+// styles off; the lanes and connectors are decoration drawn in CSS.
 
 export type Lane = "device" | "remote";
 
@@ -54,20 +54,6 @@ export function hopAt(steps: Step[], index: number): "out" | "back" | null {
   return here.lane === "remote" ? "out" : "back";
 }
 
-function Hop({ direction }: { direction: "out" | "back" }) {
-  return (
-    <svg
-      className={`follow-hop follow-hop-${direction}`}
-      viewBox="0 0 48 12"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <line className="follow-hop-line" x1="0" y1="6" x2="42" y2="6" />
-      <path className="follow-hop-head" d="M36 1 L46 6 L36 11" />
-    </svg>
-  );
-}
-
 export function FollowOneFile() {
   return (
     <section id="follow" className="home-section" aria-labelledby="follow-title">
@@ -86,9 +72,12 @@ export function FollowOneFile() {
               <ol className="follow-steps">
                 {path.steps.map((step, index) => {
                   const hop = hopAt(path.steps, index);
+                  const stay = index > 0 && !hop ? " follow-stay" : "";
                   return (
-                    <li key={step.text} className={`follow-step follow-on-${step.lane}`}>
-                      {hop && <Hop direction={hop} />}
+                    <li key={step.text} className={`follow-step follow-on-${step.lane}${stay}`}>
+                      {hop && (
+                        <span className={`follow-hop follow-hop-${hop}`} aria-hidden="true" />
+                      )}
                       <span className="follow-card">
                         <span className="follow-text">{step.text}</span>
                         {step.note && <span className="follow-note">{step.note}</span>}

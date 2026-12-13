@@ -36,6 +36,10 @@ describe("Follow one file", () => {
     expect(html.match(/follow-hop-back/g)?.length).toBe(1);
   });
 
+  test("a line joins each step that stays in its lane to the one before", () => {
+    expect(html.match(/follow-stay/g)?.length).toBe(3);
+  });
+
   test("each step's card sits in its lane", () => {
     expect(html.match(/follow-on-remote/g)?.length).toBe(2);
     expect(html.match(/follow-on-device/g)?.length).toBe(5);
