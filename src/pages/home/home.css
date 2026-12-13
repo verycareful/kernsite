@@ -29,7 +29,11 @@
   background: #344c75;
 }
 
-/* Hero: headline left, the trail behind it on the right. */
+/*
+ * Hero: headline at the left edge, the trail behind it on the right. The
+ * trail's palest marks sit at the left, so the text keeps to that edge at
+ * every width rather than centring with the sections below.
+ */
 
 .hero {
   position: relative;
@@ -46,9 +50,7 @@
   justify-content: space-between;
   gap: 3rem;
   min-height: inherit;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: clamp(3rem, 10vh, 7rem) 1.25rem 1.75rem;
+  padding: clamp(3rem, 10vh, 7rem) clamp(1.25rem, 4vw, 4rem) 1.75rem;
 }
 
 .hero-copy {
@@ -74,8 +76,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
+  gap: 1rem 3rem;
 }
 
 .trust-strip {

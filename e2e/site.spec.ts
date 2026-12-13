@@ -140,3 +140,14 @@ for (const path of PAGES) {
     expect(reached.size).toBeGreaterThan(0);
   });
 }
+
+test("on a wide screen the hero text keeps to the left edge, clear of the darker marks", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2560, height: HEIGHT });
+  await page.goto("/kernsite/");
+  const title = await page.locator("#hero-title").boundingBox();
+  const counter = await page.locator(".request-counter").boundingBox();
+  expect(title!.x).toBeLessThanOrEqual(96);
+  expect(counter!.x + counter!.width).toBeLessThanOrEqual(1280);
+});
