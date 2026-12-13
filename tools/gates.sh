@@ -30,6 +30,7 @@ gate "types" npm run --silent typecheck
 gate "lint" npm run --silent lint
 gate "format" npm run --silent format:check
 gate "build" npm run --silent build
+gate "internal links" node tools/check_links.ts dist
 gate "unit tests" env KERNSITE_REQUIRE_DIST=1 npx vitest run
 if [[ $run_e2e -eq 1 ]]; then
     gate "browser tests" npx playwright test

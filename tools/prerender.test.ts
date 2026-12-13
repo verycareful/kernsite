@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import { scriptHash } from "./csp.ts";
+import { ogImageTags } from "./prerender.ts";
 
 const DIST = resolve(import.meta.dirname, "../dist");
 const PAGES = ["index.html", "docs/index.html"];
@@ -93,5 +94,21 @@ describe.skipIf(!built)("prerendered pages", () => {
       expect(src).toMatch(/^\/kernsite\/docs\/media\//);
       expect(existsSync(resolve(DIST, src.replace(/^\/kernsite\//, ""))), src).toBe(true);
     }
+  });
+});
+
+describe("the Open Graph image", () => {
+  test("is named by absolute URL with its size and a large card", () => {
+    expect(ogImageTags("https://verycareful.github.io/kernsite/")).toEqual([
+      '<meta property="og:image" content="https://verycareful.github.io/kernsite/og.png">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta name="twitter:card" content="summary_large_image">',
+    ]);
+  });
+
+  test.runIf(built)("the pages name it only when the build has it", () => {
+    const has = existsSync(resolve(DIST, "og.png"));
+    for (const page of PAGES) expect(read(page).includes('property="og:image"')).toBe(has);
   });
 });

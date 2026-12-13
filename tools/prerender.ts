@@ -6,7 +6,8 @@
 // takes the rendered page; <!--head--> takes the theme script, the font
 // preloads and the page's own head tags. The CSP meta goes first in <head>,
 // with the hash of every inline script that runs. The docs images are copied
-// to dist/docs/media/.
+// to dist/docs/media/. When public/og.png exists (recorded by e2e/og.spec.ts),
+// both pages name it as their Open Graph image.
 // Usage: node tools/prerender.ts (after vite build and the SSR build).
 import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -18,6 +19,9 @@ const DIST = resolve(ROOT, "dist");
 const SSR_ENTRY = resolve(ROOT, "dist-ssr", "entry-server.js");
 const ASSETS = "assets";
 const BASE = "/kernsite/";
+const SITE_URL = "https://verycareful.github.io/kernsite/";
+const OG_IMAGE = "og.png";
+const OG_SIZE = { width: 1200, height: 630 };
 
 type Page = "home" | "docs";
 type ServerEntry = {
@@ -39,6 +43,15 @@ export function fontPreloads(assetNames: string[], fonts: readonly string[]): st
   });
 }
 
+export function ogImageTags(siteUrl: string): string[] {
+  return [
+    `<meta property="og:image" content="${siteUrl}${OG_IMAGE}">`,
+    `<meta property="og:image:width" content="${OG_SIZE.width}">`,
+    `<meta property="og:image:height" content="${OG_SIZE.height}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+  ];
+}
+
 export function fillTemplate(
   template: string,
   parts: { csp: string; headTags: string[]; app: string }
@@ -58,13 +71,14 @@ async function main(): Promise<void> {
   const assetNames = readdirSync(resolve(DIST, ASSETS));
   const preloads = fontPreloads(assetNames, entry.ABOVE_THE_FOLD_FONTS);
   const themeScript = entry.THEME_INIT_SOURCE;
+  const og = existsSync(resolve(DIST, OG_IMAGE)) ? ogImageTags(SITE_URL) : [];
 
   for (const { page, file } of PAGES) {
     const path = resolve(DIST, file);
     const { html, head } = entry.render(page);
     const out = fillTemplate(readFileSync(path, "utf8"), {
       csp: cspFor([themeScript]),
-      headTags: [`<script>${themeScript}</script>`, ...preloads, head],
+      headTags: [`<script>${themeScript}</script>`, ...preloads, head, ...og],
       app: html,
     });
     writeFileSync(path, out);

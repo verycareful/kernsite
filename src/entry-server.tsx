@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
 import { renderToString } from "react-dom/server";
+import { FAQ } from "./data/faq";
+import { RELEASES } from "./data/releases";
 import { headTags, PAGE_META } from "./lib/head";
+import { homeJsonLd } from "./lib/jsonld";
 import { DocsRoot } from "./pages/docs/DocsRoot";
 import { HomeRoot } from "./pages/home/HomeRoot";
 import type { Page } from "./components/Layout";
@@ -20,6 +23,11 @@ export function docsHtml(): DocsHtml {
 }
 
 export function render(page: Page): Rendered {
-  const app = page === "home" ? <HomeRoot /> : <DocsRoot html={docsHtml()} />;
-  return { html: renderToString(app), head: headTags(PAGE_META[page]) };
+  if (page === "home") {
+    return {
+      html: renderToString(<HomeRoot />),
+      head: headTags(PAGE_META.home, homeJsonLd(FAQ, RELEASES)),
+    };
+  }
+  return { html: renderToString(<DocsRoot html={docsHtml()} />), head: headTags(PAGE_META.docs) };
 }
