@@ -79,9 +79,20 @@ test.describe("with reduced motion", () => {
 
   test("the trail's marks have no running animation", async ({ page }) => {
     await page.goto(HOME);
-    const running = await page.evaluate(
-      () => document.getAnimations().filter((a) => a.playState === "running").length
-    );
-    expect(running).toBe(0);
+    const { reduced, running } = await page.evaluate(() => ({
+      reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      running: document
+        .getAnimations()
+        .filter((a) => a.playState === "running")
+        .map((a) => {
+          const target = (a.effect as KeyframeEffect | null)?.target;
+          const name = a instanceof CSSAnimation ? a.animationName : a.constructor.name;
+          return `${name} on ${target?.getAttribute("class") ?? target?.tagName ?? "?"}`;
+        }),
+    }));
+    // The browser has to report the emulated preference, or the page is not
+    // being tested under reduced motion at all.
+    expect(reduced, "prefers-reduced-motion: reduce matches").toBe(true);
+    expect(running).toEqual([]);
   });
 });
