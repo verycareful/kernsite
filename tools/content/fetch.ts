@@ -20,6 +20,7 @@ import {
   networkTransport,
   type Client,
 } from "./github.ts";
+import type { CoreRef, Releases } from "../../src/data/releases.ts";
 import { latestVersionTag, parseLatestRelease, type Release } from "./releases.ts";
 import { renderAll, writeRendered } from "./render.ts";
 import type { Media } from "./markdown.ts";
@@ -28,8 +29,7 @@ export const ROOT = resolve(import.meta.dirname, "../..");
 export const CONTENT_DIR = resolve(ROOT, ".content");
 export const FIXTURES_DIR = resolve(import.meta.dirname, "fixtures");
 
-export type CoreRef = { ref: string; isTag: boolean };
-export type Releases = { android: Release; linux: Release | null; core: CoreRef };
+export type { CoreRef, Releases };
 export type FetchedDoc = DocSource & {
   repoName: string;
   ref: string;

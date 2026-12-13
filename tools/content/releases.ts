@@ -3,8 +3,9 @@
 
 // Release records as the pages use them.
 
-export type Assets = { apk?: string; deb?: string; appimage?: string };
-export type Release = { tag: string; publishedAt: string; url: string; assets: Assets };
+import type { Assets, Release } from "../../src/data/releases.ts";
+
+export type { Assets, Release };
 
 const SUFFIXES: [keyof Assets, string][] = [
   ["apk", ".apk"],

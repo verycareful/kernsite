@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
-import { MarkTrail } from "../../components/MarkTrail";
+import { GET_KERN_ID, Hero } from "./Hero";
+import "./home.css";
 
 export function HomePage() {
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <MarkTrail />
-      <h1 id="hero-title">Your documents stay on your device.</h1>
-    </section>
+    <>
+      <Hero />
+      <div id={GET_KERN_ID} className="platforms">
+        <section id="android" className="home-section" aria-labelledby="android-title">
+          <h2 id="android-title">Kern for Android</h2>
+        </section>
+        <section id="linux" className="home-section" aria-labelledby="linux-title">
+          <h2 id="linux-title">Kern for Linux</h2>
+        </section>
+      </div>
+    </>
   );
 }
