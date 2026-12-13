@@ -4,12 +4,16 @@
 # Builds the site, runs every gate on the build, and publishes dist to GitHub
 # Pages. The daily run picks up new releases and docs from the Kern
 # repositories, which the build fetches. A failing gate stops the deploy, so
-# the live site stays on the last build that passed.
+# the live site stays on the last build that passed. A pull request into main
+# runs the same gates and publishes nothing, so a change is checked before it
+# merges.
 
 name: Deploy
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   schedule:
     - cron: "17 5 * * *"
@@ -20,9 +24,11 @@ permissions:
   pages: write
   id-token: write
 
+# Deploys queue one after another. Each pull request has its own group, and a
+# newer push to it replaces a check still running.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -39,12 +45,24 @@ jobs:
         run: bash tools/gates.sh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      # The browser report and the traces of failed tests, kept for a week.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-test-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

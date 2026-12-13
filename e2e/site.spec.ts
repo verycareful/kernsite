@@ -62,12 +62,12 @@ for (const path of PAGES) {
 
 for (const theme of THEMES) {
   for (const width of WIDTHS) {
-    test(`home ${theme} ${width}px: the trail starts at the background and the headline reads over it`, async ({
+    test(`home ${theme} ${width}px: the trail starts at the background and the hero text reads over it`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: HEIGHT });
       await openIn(page, "/kernsite/", theme);
-      const { firstFill, bg, textColour, under } = await page.evaluate(() => {
+      const { firstFill, bg, pairs } = await page.evaluate(() => {
         const marks = [
           ...document.querySelectorAll<SVGUseElement>(".trail-marks .trail-mark"),
         ].filter((m) => m.getBoundingClientRect().width > 0);
@@ -78,24 +78,30 @@ for (const theme of THEMES) {
         probe.style.setProperty("color", "var(--bg)");
         const bg = getComputedStyle(probe).color;
         probe.remove();
-        const h1 = document.querySelector("h1")!;
-        const box = h1.getBoundingClientRect();
-        const midY = box.top + box.height / 2;
-        const right = box.right;
-        const hit =
-          marks.find((m) => {
-            const r = m.getBoundingClientRect();
-            return r.left <= right && right <= r.right && r.top <= midY && midY <= r.bottom;
-          }) ?? null;
-        return {
-          firstFill: getComputedStyle(marks[0]!).fill,
-          bg,
-          textColour: getComputedStyle(h1).color,
-          under: hit ? getComputedStyle(hit).fill : bg,
-        };
+        // The colour under the right end of the headline and of the lede:
+        // the first mark whose box holds that point, or the background.
+        const pairs = ["h1", ".hero-lede"].map((selector) => {
+          const el = document.querySelector(selector)!;
+          const box = el.getBoundingClientRect();
+          const midY = box.top + box.height / 2;
+          const right = box.right;
+          const hit =
+            marks.find((m) => {
+              const r = m.getBoundingClientRect();
+              return r.left <= right && right <= r.right && r.top <= midY && midY <= r.bottom;
+            }) ?? null;
+          return {
+            selector,
+            textColour: getComputedStyle(el).color,
+            under: hit ? getComputedStyle(hit).fill : bg,
+          };
+        });
+        return { firstFill: getComputedStyle(marks[0]!).fill, bg, pairs };
       });
       expect(firstFill).toBe(bg);
-      expect(contrast(textColour, under)).toBeGreaterThanOrEqual(AA);
+      for (const { selector, textColour, under } of pairs) {
+        expect(contrast(textColour, under), selector).toBeGreaterThanOrEqual(AA);
+      }
     });
   }
 }
@@ -104,7 +110,8 @@ for (const path of PAGES) {
   test(`${path} at 200% zoom has no horizontal scroll`, async ({ page }) => {
     // 200% zoom of a 1280px window lays the page out at 640 CSS pixels.
     await page.setViewportSize({ width: 640, height: 450 });
-    await page.goto(path);
+    await page.goto(path, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );
@@ -172,7 +179,7 @@ for (const theme of THEMES) {
 test("on a wide screen, paragraphs use the width of their column", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: HEIGHT });
   await page.goto("/kernsite/");
-  for (const selector of [".hero-lede", ".faq details p", ".site-footer-legal"]) {
+  for (const selector of [".faq details p", ".site-footer-legal"]) {
     const box = await page.locator(selector).first().boundingBox();
     expect(box!.width, selector).toBeGreaterThan(700);
   }

@@ -25,8 +25,28 @@ test("a back/forward cache restore keeps the count", async ({ page }) => {
     document.body.append(img);
   });
   await expect(counter(page)).toHaveText("requests since this page loaded: 1");
+  await page.evaluate(() => Object.assign(window, { kernBeforeLeaving: true }));
   await page.goto("/kernsite/docs/");
   await page.goBack();
+  // The browser decides whether to restore from the back/forward cache. A
+  // restored page still holds the flag and must keep its count; a page loaded
+  // afresh is a new page and counts from 0.
+  const restored = await page.evaluate(() => "kernBeforeLeaving" in window);
+  await expect(counter(page)).toHaveText(`requests since this page loaded: ${restored ? 1 : 0}`);
+});
+
+test("a pageshow from the back/forward cache does not reset the count", async ({ page }) => {
+  await page.goto(HOME);
+  await expect(counter(page)).toHaveText("requests since this page loaded: 0");
+  await page.evaluate(() => {
+    const img = document.createElement("img");
+    img.src = "/kernsite/favicon.svg?y";
+    document.body.append(img);
+  });
+  await expect(counter(page)).toHaveText("requests since this page loaded: 1");
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }))
+  );
   await expect(counter(page)).toHaveText("requests since this page loaded: 1");
 });
 
