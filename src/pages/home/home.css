@@ -329,3 +329,165 @@
     grid-auto-flow: row;
   }
 }
+
+/* Android: the phone demo beside the download */
+
+.android-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.android-get {
+  flex: 1 1 18rem;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.android-notes {
+  margin: 0;
+  color: var(--text-mid);
+}
+
+.phone {
+  margin: 0;
+  flex: 0 1 20rem;
+  max-width: 100%;
+}
+
+.phone-screen {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-l) * 2);
+  background: var(--surface);
+}
+
+.phone-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.phone-title {
+  font-weight: 500;
+}
+
+.phone-dirty {
+  color: var(--text-mid);
+  font-weight: 400;
+}
+
+.phone-save {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--fmt-excel);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.phone-cellbar {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.phone-ref {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.phone-eq {
+  color: var(--text-dim);
+}
+
+.phone-grid {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-grid th {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.phone-grid td,
+.phone-grid th {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.45rem;
+}
+
+.phone-corner {
+  width: 1.75rem;
+}
+
+.phone-cell {
+  min-width: 5rem;
+}
+
+.phone-selected {
+  box-shadow: inset 0 0 0 2px var(--fmt-excel);
+}
+
+.phone-formula {
+  color: var(--text-mid);
+}
+
+.phone-editor {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.phone-status {
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
+  color: var(--text-mid);
+  font-size: 0.875rem;
+}
+
+.phone figcaption {
+  margin-top: 0.5rem;
+  color: var(--text-mid);
+  font-size: 0.875rem;
+}
+
+/* The permission sheet, shown only once approved */
+
+.permission-sheet {
+  margin: 2rem 0 0;
+}
+
+.permissions {
+  border-collapse: collapse;
+}
+
+.permissions th,
+.permissions td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.permission-sheet figcaption {
+  margin-top: 0.5rem;
+  color: var(--text-mid);
+  font-size: 0.875rem;
+}
