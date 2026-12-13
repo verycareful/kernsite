@@ -19,10 +19,11 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { SKIP, visit } from "unist-util-visit";
+import type { TocEntry } from "../../src/data/docs.ts";
 import { DOCS_PATH } from "../../src/data/repos.ts";
 import { highlight } from "./highlight.ts";
 
-export type TocEntry = { id: string; text: string; depth: 2 | 3 };
+export type { TocEntry };
 
 // A relative image the doc shows, to be copied under media/.
 export type Media = { repo: string; ref: string; path: string };

@@ -84,4 +84,14 @@ describe.skipIf(!built)("prerendered pages", () => {
       });
     });
   }
+
+  test("every image the docs show is in dist/docs/media", () => {
+    const html = read("docs/index.html");
+    const images = [...html.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]!);
+    expect(images.length).toBeGreaterThan(0);
+    for (const src of images) {
+      expect(src).toMatch(/^\/kernsite\/docs\/media\//);
+      expect(existsSync(resolve(DIST, src.replace(/^\/kernsite\//, ""))), src).toBe(true);
+    }
+  });
 });

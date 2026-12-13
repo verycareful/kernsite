@@ -25,6 +25,7 @@ gate() {
 gate "python tests" bash -c 'for t in tools/test_*.py; do python3 -I "$t"; done'
 gate "licence headers" python3 -I tools/check_headers.py
 gate "no em dashes or double hyphens" python3 -I tools/check_prose.py
+gate "content" node tools/content/fetch.ts
 gate "types" npm run --silent typecheck
 gate "lint" npm run --silent lint
 gate "format" npm run --silent format:check

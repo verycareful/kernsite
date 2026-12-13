@@ -3,12 +3,14 @@
 
 // Renders every fetched doc for the docs page: .content/docs.json (the tree
 // and each doc's HTML), .content/search.json (the search index) and
-// .content/highlight.css (the code colour classes the HTML uses).
+// .content/highlight.css (the code colour classes the HTML uses), with
+// .content/docs-meta.json holding the tree alone for the page's script.
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import MiniSearch from "minisearch";
+import type { DocMeta, DocsMeta, GroupMeta } from "../../src/data/docs.ts";
 import { SEARCH_OPTIONS, type SearchDoc } from "../../src/lib/search.ts";
-import { GROUPS, type DocGroup } from "./config.ts";
+import { GROUPS } from "./config.ts";
 import type { FetchedDoc } from "./fetch.ts";
 import { highlightCss } from "./highlight.ts";
 import {
@@ -17,22 +19,11 @@ import {
   stripBadgeBlock,
   type Media,
   type RenderContext,
-  type TocEntry,
 } from "./markdown.ts";
 
-export type DocEntry = {
-  slug: string;
-  title: string;
-  repo: string;
-  path: string;
-  ref: string;
-  isTag: boolean;
-  githubUrl: string;
-  html: string;
-  toc: TocEntry[];
-};
+export type DocEntry = DocMeta & { html: string };
 
-export type DocsJson = { groups: { id: DocGroup; title: string; docs: DocEntry[] }[] };
+export type DocsJson = { groups: (Omit<GroupMeta, "docs"> & { docs: DocEntry[] })[] };
 
 export type Rendered = { docs: DocsJson; search: object; css: string; media: Media[] };
 
@@ -115,8 +106,19 @@ export function renderAll(docs: FetchedDoc[]): Rendered {
   };
 }
 
+// The tree without the HTML, for the docs page's script.
+export function docsMeta(docs: DocsJson): DocsMeta {
+  return {
+    groups: docs.groups.map((g) => ({
+      ...g,
+      docs: g.docs.map(({ html: _html, ...meta }) => meta),
+    })),
+  };
+}
+
 export function writeRendered(rendered: Rendered, dir: string): void {
   writeFileSync(resolve(dir, "docs.json"), JSON.stringify(rendered.docs) + "\n");
+  writeFileSync(resolve(dir, "docs-meta.json"), JSON.stringify(docsMeta(rendered.docs)) + "\n");
   writeFileSync(resolve(dir, "search.json"), JSON.stringify(rendered.search) + "\n");
   writeFileSync(resolve(dir, "highlight.css"), rendered.css + "\n");
 }
