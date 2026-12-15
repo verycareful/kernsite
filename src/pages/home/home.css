@@ -948,42 +948,38 @@
     --cycle: 4.8s;
   }
 
+  /*
+   * Each step's start goes in as the shorthands' delay, so no other rule
+   * can reset it: the dot into step n moves in slot 2n - 3, its card lights
+   * in slot 2n - 2.
+   */
+  .follow-step:nth-child(2) {
+    --dot-at: 0.6s;
+    --card-at: 1.2s;
+  }
+  .follow-step:nth-child(3) {
+    --dot-at: 1.8s;
+    --card-at: 2.4s;
+  }
+  .follow-step:nth-child(4) {
+    --dot-at: 3s;
+    --card-at: 3.6s;
+  }
+
   .follow-paths[data-live] .follow-card {
-    animation: follow-here var(--cycle) linear infinite;
+    animation: follow-here var(--cycle) linear var(--card-at, 0s) infinite;
   }
 
   .follow-paths[data-live] .follow-hop-out::before {
-    animation: follow-out var(--cycle) ease-in-out infinite;
+    animation: follow-out var(--cycle) ease-in-out var(--dot-at, 0s) infinite;
   }
 
   .follow-paths[data-live] .follow-hop-back::before {
-    animation: follow-back var(--cycle) ease-in-out infinite;
+    animation: follow-back var(--cycle) ease-in-out var(--dot-at, 0s) infinite;
   }
 
   .follow-paths[data-live] .follow-stay::after {
-    animation: follow-stay var(--cycle) ease-in-out infinite;
-  }
-
-  .follow-step:nth-child(2) .follow-hop::before,
-  .follow-step:nth-child(2)::after {
-    animation-delay: 0.6s;
-  }
-  .follow-step:nth-child(2) .follow-card {
-    animation-delay: 1.2s;
-  }
-  .follow-step:nth-child(3) .follow-hop::before,
-  .follow-step:nth-child(3)::after {
-    animation-delay: 1.8s;
-  }
-  .follow-step:nth-child(3) .follow-card {
-    animation-delay: 2.4s;
-  }
-  .follow-step:nth-child(4) .follow-hop::before,
-  .follow-step:nth-child(4)::after {
-    animation-delay: 3s;
-  }
-  .follow-step:nth-child(4) .follow-card {
-    animation-delay: 3.6s;
+    animation: follow-stay var(--cycle) ease-in-out var(--dot-at, 0s) infinite;
   }
 }
 
