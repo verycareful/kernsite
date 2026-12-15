@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, skipIntro, test } from "./fixtures";
 
 const HOME = "/kernsite/";
 const releases = JSON.parse(readFileSync(".content/releases.json", "utf8"));
@@ -47,6 +47,7 @@ test("on a touch phone, a tap opens a cell and the typed number replaces it", as
     isMobile: true,
     viewport: { width: 390, height: 844 },
   });
+  await skipIntro(context);
   const page = await context.newPage();
   await page.goto(HOME);
   const grid = page.getByRole("grid");

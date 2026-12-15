@@ -4,7 +4,14 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
+  APP_ICON_POINTS,
+  APP_ICON_SIZE,
+  INTRO_LOGO_POINTS,
+  LOGO_PATH,
+  LOGO_POINTS,
+  LOGO_W,
   MARK_H,
+  MARK_POINTS,
   MARK_W,
   MAX_MARKS,
   RAMP_DARK,
@@ -90,5 +97,55 @@ describe("MarkTrail.css", () => {
     for (let k = 1; k <= MAX_MARKS; k++) {
       expect(css).toContain(`.trail-mark:nth-child(${k}) {`);
     }
+  });
+});
+
+describe("the logo", () => {
+  test("is the app icon's mark scaled to the mark height", () => {
+    expect(LOGO_POINTS).toHaveLength(APP_ICON_POINTS.length);
+    LOGO_POINTS.forEach(([x, y], i) => {
+      const [ix, iy] = APP_ICON_POINTS[i]!;
+      expect(x).toBeCloseTo((ix * MARK_H) / APP_ICON_SIZE, 2);
+      expect(y).toBeCloseTo((iy * MARK_H) / APP_ICON_SIZE, 2);
+    });
+    expect(Math.max(...LOGO_POINTS.map(([, y]) => y))).toBe(MARK_H);
+  });
+
+  test("its right side runs at 45 degrees, as the icon's does", () => {
+    for (let i = 1; i <= 4; i++) {
+      const [x0, y0] = LOGO_POINTS[i]!;
+      const [x1, y1] = LOGO_POINTS[i + 1]!;
+      expect(Math.abs(x1 - x0)).toBeCloseTo(Math.abs(y1 - y0), 0);
+    }
+  });
+
+  test("the favicon draws the same path, centred in its square", () => {
+    const svg = readFileSync(resolve(import.meta.dirname, "../../public/favicon.svg"), "utf8");
+    expect(svg).toContain(`d="${LOGO_PATH}"`);
+    const [minX, , width] = svg
+      .match(/viewBox="([^"]+)"/)![1]!
+      .split(" ")
+      .map(Number) as [number, number, number];
+    expect(-minX * 2 + LOGO_W).toBeCloseTo(width, 1);
+  });
+});
+
+describe("the intro's logo", () => {
+  test("pairs point for point with the mark, so one can morph into the other", () => {
+    expect(INTRO_LOGO_POINTS).toHaveLength(MARK_POINTS.length);
+  });
+  test("is the logo, moved so its right side lines up with the mark's", () => {
+    const shift = MARK_W - LOGO_W;
+    LOGO_POINTS.forEach(([x, y], i) => {
+      expect(INTRO_LOGO_POINTS[i]![0]).toBeCloseTo(x + shift, 1);
+      expect(INTRO_LOGO_POINTS[i]![1]).toBe(y);
+    });
+    expect(Math.max(...INTRO_LOGO_POINTS.map(([x]) => x))).toBeCloseTo(MARK_W, 1);
+  });
+  test("carries a point on its straight left side for each point of the notch", () => {
+    const left = Math.min(...INTRO_LOGO_POINTS.map(([x]) => x));
+    MARK_POINTS.slice(LOGO_POINTS.length).forEach(([, y], j) => {
+      expect(INTRO_LOGO_POINTS[LOGO_POINTS.length + j]).toEqual([left, y]);
+    });
   });
 });

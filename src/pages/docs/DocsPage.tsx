@@ -4,8 +4,10 @@
 // One page for every doc. The prerendered page holds all of them, so with
 // scripts off the tree's links scroll to each in turn. With scripts on, the
 // address picks one doc (docsHash.ts) and the others are hidden.
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { DEFAULT_DOC, type DocsHtml, type DocsMeta } from "../../data/docs";
+import { useClientLayoutEffect } from "../../lib/clientLayoutEffect";
 import { parseDocsHash, type DocsLocation } from "../../lib/docsHash";
 import { DocsTree } from "./DocsTree";
 import { DocView } from "./DocView";
@@ -17,8 +19,10 @@ import "./docs.css";
 
 const TREE_ID = "docs-tree";
 
-// useLayoutEffect warns when rendered on the server, where nothing scrolls.
-const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+// True under reduced motion, and where the browser cannot say.
+function stillMotion(): boolean {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? true;
+}
 
 export function DocsPage({ meta, html }: { meta: DocsMeta; html: DocsHtml }) {
   const docs = useMemo(() => meta.groups.flatMap((g) => g.docs), [meta]);
@@ -27,19 +31,45 @@ export function DocsPage({ meta, html }: { meta: DocsMeta; html: DocsHtml }) {
   const [location, setLocation] = useState<DocsLocation | null>(null);
   const [treeOpen, setTreeOpen] = useState(false);
 
+  // The slug on screen, for telling a move to another doc from a move
+  // within one.
+  const shown = useRef<string | null>(null);
+
+  // A move to another doc slides the tree's marker to it, where the browser
+  // can draw a view transition and motion is welcome (docs.css).
   useEffect(() => {
-    const read = () => setLocation(parseDocsHash(window.location.hash, slugs, DEFAULT_DOC));
+    const read = () => {
+      const next = parseDocsHash(window.location.hash, slugs, DEFAULT_DOC);
+      const moving = shown.current !== null && shown.current !== next.slug;
+      if (moving && typeof document.startViewTransition === "function" && !stillMotion()) {
+        document.startViewTransition(() => flushSync(() => setLocation(next)));
+      } else {
+        setLocation(next);
+      }
+    };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, [slugs]);
 
   // Once the chosen doc is shown, bring the heading or the doc's top into view.
+  // A newly opened doc fades in.
   useClientLayoutEffect(() => {
     if (!location) return;
     const target = location.section ? document.getElementById(location.section) : null;
     if (target) target.scrollIntoView();
     else window.scrollTo(0, 0);
+    const before = shown.current;
+    shown.current = location.slug;
+    if (before === null || before === location.slug || stillMotion()) return;
+    const doc = document.getElementById(location.slug);
+    doc?.animate?.(
+      [
+        { opacity: 0, transform: "translateY(8px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 280, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+    );
   }, [location]);
 
   const current = location?.slug ?? DEFAULT_DOC;

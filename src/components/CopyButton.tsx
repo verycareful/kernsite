@@ -47,7 +47,16 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         hidden={!ready}
         onClick={copy}
       >
-        {copied ? COPIED_LABEL : COPY_LABEL}
+        {copied ? (
+          <>
+            <svg className="copy-tick" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M3 8.5 6.5 12 13 4.5" />
+            </svg>
+            {COPIED_LABEL}
+          </>
+        ) : (
+          COPY_LABEL
+        )}
       </button>
       {/* A success shows on the button itself; a failure needs words on screen. */}
       <span className={status === FAILED_MESSAGE ? "copy-status" : "visually-hidden"} role="status">

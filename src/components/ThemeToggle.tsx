@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import {
   DARK_QUERY,
   applyTheme,
@@ -9,6 +10,16 @@ import {
   writeStored,
   type Theme,
 } from "../lib/theme";
+
+// The new theme spreads out in a circle from the toggle, where the browser
+// can draw a view transition and motion is welcome; elsewhere it switches
+// at once. The circle grows to the farthest corner of the window.
+export function themeReveal(x: number, y: number, width: number, height: number): string[] {
+  const radius = Math.ceil(Math.hypot(Math.max(x, width - x), Math.max(y, height - y)));
+  return [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`];
+}
+
+const REVEAL_MS = 520;
 
 // The server cannot know the visitor's theme, so the first render (and the
 // hydration that matches it) names no theme; the label settles after mount.
@@ -24,11 +35,38 @@ export function ThemeToggle() {
     });
   }, []);
 
-  const toggle = () => {
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     const next: Theme = currentTheme() === "dark" ? "light" : "dark";
-    applyTheme(next);
-    writeStored(next);
-    setTheme(next);
+    const commit = () => {
+      applyTheme(next);
+      writeStored(next);
+      flushSync(() => setTheme(next));
+    };
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || typeof document.startViewTransition !== "function") {
+      commit();
+      return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    const clipPath = themeReveal(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+      window.innerWidth,
+      window.innerHeight
+    );
+    const transition = document.startViewTransition(commit);
+    transition.ready
+      .then(() =>
+        document.documentElement.animate(
+          { clipPath },
+          {
+            duration: REVEAL_MS,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        )
+      )
+      .catch(() => {});
   };
 
   const label =

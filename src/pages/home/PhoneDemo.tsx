@@ -31,6 +31,9 @@ export function PhoneDemo() {
   const [draft, setDraft] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState("");
+  // Set on each save so home.css can flash the Save button; cleared when the
+  // flash ends.
+  const [saved, setSaved] = useState(false);
   const cells = useRef(new Map<string, HTMLTableCellElement>());
   const editor = useRef<HTMLInputElement>(null);
   const moved = useRef(false);
@@ -101,6 +104,7 @@ export function PhoneDemo() {
     commit();
     setDirty(false);
     setStatus(SAVED_MESSAGE);
+    setSaved(true);
   }
 
   return (
@@ -111,7 +115,12 @@ export function PhoneDemo() {
             {DEMO_FILE}
             {dirty ? <span className="phone-dirty"> (edited)</span> : null}
           </span>
-          <button type="button" className="phone-save" onClick={save}>
+          <button
+            type="button"
+            className={saved ? "phone-save is-saved" : "phone-save"}
+            onClick={save}
+            onAnimationEnd={() => setSaved(false)}
+          >
             Save
           </button>
         </div>

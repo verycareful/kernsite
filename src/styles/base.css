@@ -93,13 +93,42 @@ svg {
   fill: currentColor;
 }
 
+/*
+ * The theme switch (ThemeToggle.tsx) draws its own circle over the page, so
+ * the browser's crossfade of the whole page is off; parts of a page that
+ * carry their own view-transition-name keep theirs. The toggle's half disc
+ * turns to the side of the new theme.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-toggle svg {
+  transform-origin: center;
+}
+
+:root[data-theme="light"] .theme-toggle svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle svg {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Under reduced motion no style change is a transition: with no duration
+   the browser makes none, so a colour or size settles at once. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

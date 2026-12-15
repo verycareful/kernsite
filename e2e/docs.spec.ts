@@ -3,7 +3,7 @@
 
 // The docs page against the build. Release tags come from .content/, the
 // content that build was made from, fixtures or live.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import meta from "../.content/docs-meta.json" with { type: "json" };
 import releases from "../.content/releases.json" with { type: "json" };
 import { offOriginRequests } from "./helpers";

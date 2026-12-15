@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Copyright (c) 2026 Sricharan Suresh (github.com/verycareful) -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-76.5 0 300 300">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34.43 0 300 300">
   <style>
     path { fill: #010d3a; }
     @media (prefers-color-scheme: dark) { path { fill: #ededf0; } }
   </style>
-  <path d="M0 0H92L147 55 53 150 147 245 92 300H0Z"/>
+  <path d="M0 0 L179.3 0 L231.15 51.86 L133.01 150 L231.15 248.14 L179.3 300 L0 300Z"/>
 </svg>

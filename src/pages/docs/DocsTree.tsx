@@ -26,6 +26,7 @@ export function DocsTree({
                   aria-current={doc.slug === current ? "page" : undefined}
                   onClick={onNavigate}
                 >
+                  {doc.slug === current && <span className="docs-tree-marker" aria-hidden="true" />}
                   {doc.title}
                 </a>
               </li>

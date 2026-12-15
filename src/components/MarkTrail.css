@@ -71,6 +71,33 @@
   }
 }
 
+/*
+ * The intro (src/lib/intro.ts) moves the marks itself, so their own entrance
+ * is off whenever <html data-intro> is set. While the intro is pending, the
+ * hero waits hidden for the page's script, which the head script gives a
+ * short while before it shows the hero anyway. The logo the intro starts
+ * from is drawn only while it runs.
+ */
+:root[data-intro] .trail-mark {
+  animation: none;
+}
+
+:root[data-intro="pending"] .hero .trail-mark,
+:root[data-intro="pending"] .hero-copy > *,
+:root[data-intro="pending"] .hero-foot {
+  visibility: hidden;
+}
+
+.trail-logo {
+  visibility: hidden;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+:root[data-intro="running"] .trail-logo {
+  visibility: visible;
+}
+
 /* The stagger: 70 ms between neighbouring marks, one rule per mark up to
    MAX_MARKS in src/lib/trail.ts. */
 .trail-mark:nth-child(1) {

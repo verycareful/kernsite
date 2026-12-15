@@ -16,11 +16,41 @@
   top: 1rem;
 }
 
+/*
+ * Above 480px the header stays at the top as the page scrolls, over a
+ * frosted copy of what passes under it. --header-h is its height, so that
+ * whatever the page scrolls to (a section, a heading, a focused control)
+ * and the docs' sticky columns stop below it. At 480px and under the links
+ * wrap onto a second row and the header scrolls away with the page.
+ */
+:root {
+  --header-h: 0px;
+}
+
 .site-header {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   border-bottom: 1px solid var(--border);
   background: var(--bg);
+}
+
+@media (min-width: 481px) {
+  :root {
+    --header-h: calc(3.75rem + 1px);
+    scroll-padding-top: var(--header-h);
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .site-header {
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: saturate(1.4) blur(12px);
+    }
+  }
 }
 
 .site-nav {
@@ -56,7 +86,11 @@
   list-style: none;
 }
 
+/* An underline grows in from the left under the link you point at, and
+   stays under the current page's link. */
 .site-links a {
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1.5px;
   color: var(--text-mid);
   text-decoration: none;
   font-weight: 500;
@@ -64,7 +98,16 @@
 
 .site-links a:hover,
 .site-links a[aria-current="page"] {
+  background-size: 100% 1.5px;
   color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-links a {
+    transition:
+      background-size 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.2s ease;
+  }
 }
 
 .site-main {

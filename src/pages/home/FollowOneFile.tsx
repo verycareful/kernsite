@@ -7,6 +7,11 @@
 // line within a lane, or an elbow arrow from the previous card across the
 // dashed line. The words are HTML, so they read the same with scripts or
 // styles off; the lanes and connectors are decoration drawn in CSS.
+//
+// Where motion is welcome, home.css sends a dot along the connectors in a
+// loop. It runs only while the section is on screen: this sets data-live on
+// the paths then, and clears it when they scroll away.
+import { useEffect, useRef } from "react";
 
 export type Lane = "device" | "remote";
 
@@ -55,10 +60,22 @@ export function hopAt(steps: Step[], index: number): "out" | "back" | null {
 }
 
 export function FollowOneFile() {
+  const paths = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = paths.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const seen = new IntersectionObserver(([entry]) =>
+      el.toggleAttribute("data-live", entry?.isIntersecting ?? false)
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+
   return (
     <section id="follow" className="home-section" aria-labelledby="follow-title">
       <h2 id="follow-title">Follow one file</h2>
-      <div className="follow-paths">
+      <div className="follow-paths" ref={paths}>
         {FOLLOW_PATHS.map((path) => (
           <figure key={path.id} className={`follow-path follow-path-${path.id}`}>
             <figcaption className="follow-title">{path.title}</figcaption>
