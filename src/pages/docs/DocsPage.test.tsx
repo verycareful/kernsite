@@ -6,6 +6,7 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { DOCS_META, type DocMeta, type DocsHtml } from "../../data/docs";
+import { RELEASES } from "../../data/releases";
 import { docsHtml } from "../../entry-server";
 import { DocsPage } from "./DocsPage";
 import { SourceLine } from "./DocView";
@@ -41,10 +42,15 @@ describe("the prerendered docs page", () => {
   });
 
   test("a doc's source line names repo, path and tag, and links to the blob at the tag", () => {
-    const out = plain(renderToString(<SourceLine doc={docMeta("kern-architecture")} />));
-    expect(out).toContain("kern-android · docs/architecture.md · 0.2.0.2 ·");
+    // The tag is Kern Android's latest release as the build fetched it, so the
+    // test holds for whichever release the content came from.
+    const tag = RELEASES.android.tag;
+    const doc = docMeta("kern-architecture");
+    expect(doc.ref).toBe(tag);
+    const out = plain(renderToString(<SourceLine doc={doc} />));
+    expect(out).toContain(`kern-android · docs/architecture.md · ${tag} ·`);
     expect(out).toContain(
-      'href="https://github.com/verycareful/kern-android/blob/0.2.0.2/docs/architecture.md">view on GitHub</a>'
+      `href="https://github.com/verycareful/kern-android/blob/${tag}/docs/architecture.md">view on GitHub</a>`
     );
   });
 

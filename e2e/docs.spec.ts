@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
 
-// The docs page against a build of the fixture content
-// (KERNSITE_CONTENT=fixtures npm run build).
+// The docs page against the build. Release tags come from .content/, the
+// content that build was made from, fixtures or live.
 import { expect, test } from "@playwright/test";
 import meta from "../.content/docs-meta.json" with { type: "json" };
+import releases from "../.content/releases.json" with { type: "json" };
 import { offOriginRequests } from "./helpers";
 
 const DOCS = "/kernsite/docs/";
@@ -27,22 +28,23 @@ test("#kern-architecture shows the doc, its source line and its contents", async
   await expect(article).toBeVisible();
   await expect(page.locator("article#kern-readme")).toBeHidden();
   await expect(article.locator("h1")).toBeVisible();
+  const tag = releases.android.tag;
   await expect(article.locator(".doc-source")).toHaveText(
-    "kern-android · docs/architecture.md · 0.2.0.2 · view on GitHub"
+    `kern-android · docs/architecture.md · ${tag} · view on GitHub`
   );
   await expect(article.getByRole("link", { name: "view on GitHub" })).toHaveAttribute(
     "href",
-    "https://github.com/verycareful/kern-android/blob/0.2.0.2/docs/architecture.md"
+    `https://github.com/verycareful/kern-android/blob/${tag}/docs/architecture.md`
   );
   const doc = meta.groups.flatMap((g) => g.docs).find((d) => d.slug === "kern-architecture")!;
   const toc = page.getByRole("navigation", { name: "On this page" }).getByRole("link");
   await expect(toc).toHaveText(doc.toc.map((t) => t.text));
 });
 
-test("kernkraft's source line names its tag", async ({ page }) => {
+test("kernkraft's source line names its ref", async ({ page }) => {
   await page.goto(`${DOCS}#kernkraft-readme`);
   await expect(page.locator("article#kernkraft-readme .doc-source")).toContainText(
-    "kernkraft · README.md · 0.2.7.4"
+    `kernkraft · README.md · ${releases.core.ref}`
   );
 });
 
