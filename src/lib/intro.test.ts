@@ -59,13 +59,21 @@ describe("INTRO_INIT_SOURCE", () => {
     expect(runWith("1", false)).toBeUndefined();
     expect(runWith(null, true)).toBeUndefined();
   });
-  test("leaves it out when storage throws", () => {
+  test("still plays where session storage is blocked", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     vi.stubGlobal("sessionStorage", {
       getItem: () => {
         throw new Error("blocked");
       },
     });
+    new Function(INTRO_INIT_SOURCE)();
+    expect(document.documentElement.dataset.intro).toBe("pending");
+  });
+  test("leaves it out where the motion preference cannot be read", () => {
+    vi.stubGlobal("matchMedia", () => {
+      throw new Error("unsupported");
+    });
+    vi.stubGlobal("sessionStorage", storage(null));
     new Function(INTRO_INIT_SOURCE)();
     expect(document.documentElement.dataset.intro).toBeUndefined();
   });

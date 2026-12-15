@@ -22,11 +22,13 @@ export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 // How long the hero may wait hidden for the page's script.
 export const VEIL_MS = 1600;
 
+// Where session storage is blocked the intro cannot be remembered, so it
+// plays on each load there, as playIntro() expects.
 export const INTRO_INIT_SOURCE =
-  `(function(){try{if(matchMedia("${REDUCED_MOTION_QUERY}").matches||` +
-  `sessionStorage.getItem("${INTRO_KEY}"))return;var d=document.documentElement.dataset;` +
-  `d.intro="pending";setTimeout(function(){if(d.intro==="pending")d.intro="done"},${VEIL_MS})` +
-  `}catch(e){}})()`;
+  `(function(){try{if(matchMedia("${REDUCED_MOTION_QUERY}").matches)return}catch(e){return}` +
+  `try{if(sessionStorage.getItem("${INTRO_KEY}"))return}catch(e){}` +
+  `var d=document.documentElement.dataset;d.intro="pending";` +
+  `setTimeout(function(){if(d.intro==="pending")d.intro="done"},${VEIL_MS})})()`;
 
 // Milliseconds.
 export const LOGO_IN = 380;
