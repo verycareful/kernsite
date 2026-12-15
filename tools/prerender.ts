@@ -26,7 +26,7 @@ const OG_SIZE = { width: 1200, height: 630 };
 type Page = "home" | "docs";
 type ServerEntry = {
   render(page: Page): { html: string; head: string };
-  THEME_INIT_SOURCE: string;
+  headScript(page: Page): string;
   ABOVE_THE_FOLD_FONTS: readonly string[];
 };
 
@@ -70,15 +70,15 @@ async function main(): Promise<void> {
   const entry = (await import(pathToFileURL(SSR_ENTRY).href)) as ServerEntry;
   const assetNames = readdirSync(resolve(DIST, ASSETS));
   const preloads = fontPreloads(assetNames, entry.ABOVE_THE_FOLD_FONTS);
-  const themeScript = entry.THEME_INIT_SOURCE;
   const og = existsSync(resolve(DIST, OG_IMAGE)) ? ogImageTags(SITE_URL) : [];
 
   for (const { page, file } of PAGES) {
     const path = resolve(DIST, file);
     const { html, head } = entry.render(page);
+    const script = entry.headScript(page);
     const out = fillTemplate(readFileSync(path, "utf8"), {
-      csp: cspFor([themeScript]),
-      headTags: [`<script>${themeScript}</script>`, ...preloads, head, ...og],
+      csp: cspFor([script]),
+      headTags: [`<script>${script}</script>`, ...preloads, head, ...og],
       app: html,
     });
     writeFileSync(path, out);

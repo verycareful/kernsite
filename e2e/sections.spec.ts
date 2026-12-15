@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { FOLLOW_PATHS } from "../src/pages/home/FollowOneFile";
 import { COMPETITORS } from "./helpers";
 

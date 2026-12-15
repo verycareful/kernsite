@@ -4,8 +4,9 @@
 // One page for every doc. The prerendered page holds all of them, so with
 // scripts off the tree's links scroll to each in turn. With scripts on, the
 // address picks one doc (docsHash.ts) and the others are hidden.
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_DOC, type DocsHtml, type DocsMeta } from "../../data/docs";
+import { useClientLayoutEffect } from "../../lib/clientLayoutEffect";
 import { parseDocsHash, type DocsLocation } from "../../lib/docsHash";
 import { DocsTree } from "./DocsTree";
 import { DocView } from "./DocView";
@@ -16,9 +17,6 @@ import "../../../.content/highlight.css";
 import "./docs.css";
 
 const TREE_ID = "docs-tree";
-
-// useLayoutEffect warns when rendered on the server, where nothing scrolls.
-const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function DocsPage({ meta, html }: { meta: DocsMeta; html: DocsHtml }) {
   const docs = useMemo(() => meta.groups.flatMap((g) => g.docs), [meta]);

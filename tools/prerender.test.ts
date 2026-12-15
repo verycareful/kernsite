@@ -39,13 +39,16 @@ describe.skipIf(!built)("prerendered pages", () => {
         );
       });
 
-      test("the only executable inline script is the theme script, hashed in the CSP", () => {
+      test("the only executable inline script is the head script, hashed in the CSP", () => {
         const html = read(page);
         const scripts = inlineScripts(html).filter(
           (s) => !s.attrs.includes('type="application/ld+json"')
         );
         expect(scripts).toHaveLength(1);
         expect(scripts[0]!.body).toContain("kernsite-theme");
+        // The intro starts only on the home page, where the hero is.
+        if (page === "index.html") expect(scripts[0]!.body).toContain("kernsite-intro");
+        else expect(scripts[0]!.body).not.toContain("kernsite-intro");
         const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)![1]!;
         expect(csp).toContain(scriptHash(scripts[0]!.body));
       });

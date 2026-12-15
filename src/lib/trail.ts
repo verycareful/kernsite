@@ -58,6 +58,15 @@ export const LOGO_POINTS: readonly Point[] = APP_ICON_POINTS.map(
 export const LOGO_PATH = pathOf(LOGO_POINTS);
 export const LOGO_W = Math.max(...LOGO_POINTS.map(([x]) => x));
 
+// The logo as the hero intro first draws it, ready to fold into a mark: its
+// right points line up with the mark's, and its straight left side carries a
+// point for each point of the mark's notch. The two paths then pair point for
+// point, so the browser can morph one into the other.
+export const INTRO_LOGO_POINTS: readonly Point[] = [
+  ...LOGO_POINTS,
+  ...MARK_POINTS.slice(LOGO_POINTS.length).map(([, y]) => [0, y] as const),
+].map(([x, y]) => [round2(x + MARK_W - LOGO_W), y] as const);
+export const INTRO_LOGO_PATH = pathOf(INTRO_LOGO_POINTS);
 
 // Horizontal distance between neighbouring marks, in mark units.
 export const STEP = 112;

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Sricharan Suresh (github.com/verycareful)
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const HOME = "/kernsite/";
-const counter = (page: import("@playwright/test").Page) => page.locator(".request-counter");
+const counter = (page: import("./fixtures").Page) => page.locator(".request-counter");
 
 test("the counter reads 0 after load and counts a later request", async ({ page }) => {
   await page.goto(HOME);

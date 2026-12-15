@@ -6,10 +6,12 @@ import { describe, expect, test } from "vitest";
 import {
   APP_ICON_POINTS,
   APP_ICON_SIZE,
+  INTRO_LOGO_POINTS,
   LOGO_PATH,
   LOGO_POINTS,
   LOGO_W,
   MARK_H,
+  MARK_POINTS,
   MARK_W,
   MAX_MARKS,
   RAMP_DARK,
@@ -125,5 +127,25 @@ describe("the logo", () => {
       .split(" ")
       .map(Number) as [number, number, number];
     expect(-minX * 2 + LOGO_W).toBeCloseTo(width, 1);
+  });
+});
+
+describe("the intro's logo", () => {
+  test("pairs point for point with the mark, so one can morph into the other", () => {
+    expect(INTRO_LOGO_POINTS).toHaveLength(MARK_POINTS.length);
+  });
+  test("is the logo, moved so its right side lines up with the mark's", () => {
+    const shift = MARK_W - LOGO_W;
+    LOGO_POINTS.forEach(([x, y], i) => {
+      expect(INTRO_LOGO_POINTS[i]![0]).toBeCloseTo(x + shift, 1);
+      expect(INTRO_LOGO_POINTS[i]![1]).toBe(y);
+    });
+    expect(Math.max(...INTRO_LOGO_POINTS.map(([x]) => x))).toBeCloseTo(MARK_W, 1);
+  });
+  test("carries a point on its straight left side for each point of the notch", () => {
+    const left = Math.min(...INTRO_LOGO_POINTS.map(([x]) => x));
+    MARK_POINTS.slice(LOGO_POINTS.length).forEach(([, y], j) => {
+      expect(INTRO_LOGO_POINTS[LOGO_POINTS.length + j]).toEqual([left, y]);
+    });
   });
 });
