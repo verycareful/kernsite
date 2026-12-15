@@ -29,6 +29,27 @@
   background: #344c75;
 }
 
+/* Buttons lift a little under the pointer and settle when pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  .button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  .button:active {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
 /*
  * Hero: headline at the left edge, the trail behind it on the right. The
  * trail's palest marks sit at the left, so the text keeps to that edge at

@@ -16,9 +16,9 @@
 .docs-side,
 .docs-toc {
   position: sticky;
-  top: 1.5rem;
+  top: calc(var(--header-h) + 1.5rem);
   align-self: start;
-  max-height: calc(100vh - 3rem);
+  max-height: calc(100vh - var(--header-h) - 3rem);
   overflow-y: auto;
   font-size: 0.9rem;
 }
