@@ -1,7 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Copyright (c) 2026 Sricharan Suresh (github.com/verycareful) */
 
-/* Docs page: tree, reading column, on this page. No motion. */
+/*
+ * Docs page: tree, reading column, on this page. Its motion is kept calm and
+ * is all off under reduced motion: a reading bar under the header, the
+ * tree's marker sliding to a newly opened doc as the doc fades in
+ * (DocsPage.tsx), and the heading being read marked in On this page.
+ */
 
 .docs-layout {
   display: grid;
@@ -104,6 +109,7 @@
 }
 
 .docs-tree a {
+  position: relative;
   display: block;
   padding: 0.25rem 0.6rem;
   border-left: 2px solid transparent;
@@ -116,26 +122,84 @@
 }
 
 .docs-tree a[aria-current="page"] {
-  border-left-color: var(--accent);
   background: var(--sunken);
   color: var(--text);
+}
+
+/* The bar beside the current doc, over the link's left border. */
+.docs-tree-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 2px;
+  background: var(--accent);
+  view-transition-name: docs-marker;
+}
+
+::view-transition-group(docs-marker) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* On this page */
 
 .docs-toc a {
   display: block;
-  padding: 0.2rem 0;
+  padding: 0.2rem 0 0.2rem 0.6rem;
+  border-left: 2px solid var(--border);
   color: var(--text-mid);
   text-decoration: none;
 }
 
-.docs-toc a:hover {
+.docs-toc a:hover,
+.docs-toc a[aria-current="location"] {
   color: var(--text);
 }
 
+.docs-toc a[aria-current="location"] {
+  border-left-color: var(--accent);
+}
+
 .docs-toc-depth-3 a {
-  padding-left: 0.75rem;
+  padding-left: 1.35rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .docs-toc a {
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+}
+
+/* How far down the open doc you have read, as a bar under the header. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes docs-read {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .site-main-docs::before {
+      content: "";
+      position: fixed;
+      top: var(--header-h);
+      right: 0;
+      left: 0;
+      z-index: 3;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      pointer-events: none;
+      animation: docs-read linear both;
+      animation-timeline: scroll(root);
+    }
+  }
 }
 
 /* Reading column */
