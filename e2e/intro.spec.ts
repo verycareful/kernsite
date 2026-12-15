@@ -21,8 +21,19 @@ test("plays once, then leaves the hero at rest", async ({ page }) => {
   await expect.poll(() => intro(page), { timeout: 6000 }).toBe("done");
   await expect(page.locator(".hero h1")).toBeVisible();
   await expect(page.locator(".trail-logo").first()).toBeHidden();
+  // Nothing in the hero is still moving on the clock. Scroll-driven
+  // animations elsewhere on the page count as running whenever they exist.
   const running = await page.evaluate(
-    () => document.getAnimations().filter((a) => a.playState === "running").length
+    () =>
+      document.getAnimations().filter((a) => {
+        const target = (a.effect as KeyframeEffect | null)?.target;
+        return (
+          a.playState === "running" &&
+          a.timeline === document.timeline &&
+          target instanceof Element &&
+          target.closest(".hero") !== null
+        );
+      }).length
   );
   expect(running).toBe(0);
 });

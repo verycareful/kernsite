@@ -77,6 +77,34 @@ test.describe("with scripts off", () => {
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
+  // Every animation still running, by name and target.
+  const runningAnimations = (page: import("./fixtures").Page) =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.playState === "running")
+        .map((a) => {
+          const target = (a.effect as KeyframeEffect | null)?.target;
+          const name = a instanceof CSSAnimation ? a.animationName : a.constructor.name;
+          return `${name} on ${target?.getAttribute("class") ?? target?.tagName ?? "?"}`;
+        })
+    );
+
+  test("nothing moves on the home page, even once it is scrolled through", async ({ page }) => {
+    await page.goto(HOME);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    await page.locator("#follow").scrollIntoViewIfNeeded();
+    await page.locator(".faq summary").first().click();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    expect(await runningAnimations(page)).toEqual([]);
+  });
+
+  test("nothing moves on the docs page", async ({ page }) => {
+    await page.goto("/kernsite/docs/");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    expect(await runningAnimations(page)).toEqual([]);
+  });
+
   test("the trail's marks have no running animation", async ({ page }) => {
     await page.goto(HOME);
     const { reduced, running } = await page.evaluate(() => ({
