@@ -9,8 +9,9 @@
 //
 // INTRO_INIT_SOURCE runs in <head> with the theme script. It marks
 // <html data-intro="pending"> when the intro should play, so MarkTrail.css
-// can hide the hero before the first paint; if the page's script never runs,
-// that CSS shows the hero again after a short wait. playIntro() then takes
+// can hide the hero before the first paint; if the page's script has not
+// taken over after VEIL_MS, it marks the intro done and the hero shows at
+// rest. playIntro() takes
 // over: "running" while it plays, "done" once it has finished or been
 // skipped. Under reduced motion the attribute is never set.
 import { MARK_PATH, INTRO_LOGO_PATH } from "./trail";
@@ -18,10 +19,14 @@ import { MARK_PATH, INTRO_LOGO_PATH } from "./trail";
 export const INTRO_KEY = "kernsite-intro";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
+// How long the hero may wait hidden for the page's script.
+export const VEIL_MS = 1600;
+
 export const INTRO_INIT_SOURCE =
   `(function(){try{if(matchMedia("${REDUCED_MOTION_QUERY}").matches||` +
-  `sessionStorage.getItem("${INTRO_KEY}"))return;` +
-  `document.documentElement.dataset.intro="pending"}catch(e){}})()`;
+  `sessionStorage.getItem("${INTRO_KEY}"))return;var d=document.documentElement.dataset;` +
+  `d.intro="pending";setTimeout(function(){if(d.intro==="pending")d.intro="done"},${VEIL_MS})` +
+  `}catch(e){}})()`;
 
 // Milliseconds.
 export const LOGO_IN = 380;

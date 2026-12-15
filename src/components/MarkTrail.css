@@ -74,26 +74,18 @@
 /*
  * The intro (src/lib/intro.ts) moves the marks itself, so their own entrance
  * is off whenever <html data-intro> is set. While the intro is pending, the
- * hero waits hidden for its script; if that never runs, the hero shows after
- * 1.6 s anyway. The logo it starts from is drawn only while it runs.
+ * hero waits hidden for the page's script, which the head script gives a
+ * short while before it shows the hero anyway. The logo the intro starts
+ * from is drawn only while it runs.
  */
 :root[data-intro] .trail-mark {
   animation: none;
 }
 
-@keyframes intro-veil {
-  from {
-    visibility: hidden;
-  }
-  to {
-    visibility: visible;
-  }
-}
-
 :root[data-intro="pending"] .hero .trail-mark,
 :root[data-intro="pending"] .hero-copy > *,
 :root[data-intro="pending"] .hero-foot {
-  animation: intro-veil 1ms steps(1, end) 1.6s both;
+  visibility: hidden;
 }
 
 .trail-logo {

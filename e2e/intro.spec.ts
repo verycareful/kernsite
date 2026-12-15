@@ -76,7 +76,7 @@ test.describe("with scripts off", () => {
 test("the hero still shows when the page's script never loads", async ({ page }) => {
   await page.route("**/assets/*.js", (route) => route.abort());
   await page.goto(HOME);
-  expect(await intro(page)).toBe("pending");
   await expect(page.locator(".hero h1")).toBeVisible({ timeout: 4000 });
+  expect(await intro(page)).toBe("done");
   await expect(page.getByRole("link", { name: "Get Kern" })).toBeVisible();
 });

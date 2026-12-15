@@ -9,6 +9,7 @@ import {
   LOGO_IN,
   MORPH,
   SPREAD_SPAN,
+  VEIL_MS,
   playIntro,
   spreadDelays,
 } from "./intro";
@@ -38,6 +39,21 @@ describe("INTRO_INIT_SOURCE", () => {
 
   test("asks for the intro on the first load of a tab session", () => {
     expect(runWith(null, false)).toBe("pending");
+  });
+  test("shows the hero anyway if the page's script has not taken over in time", () => {
+    vi.useFakeTimers();
+    expect(runWith(null, false)).toBe("pending");
+    vi.advanceTimersByTime(VEIL_MS);
+    expect(document.documentElement.dataset.intro).toBe("done");
+    vi.useRealTimers();
+  });
+  test("leaves a running intro alone when that time comes", () => {
+    vi.useFakeTimers();
+    runWith(null, false);
+    document.documentElement.dataset.intro = "running";
+    vi.advanceTimersByTime(VEIL_MS);
+    expect(document.documentElement.dataset.intro).toBe("running");
+    vi.useRealTimers();
   });
   test("leaves it out once it has played, and under reduced motion", () => {
     expect(runWith("1", false)).toBeUndefined();
