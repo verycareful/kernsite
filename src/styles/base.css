@@ -119,13 +119,16 @@ svg {
   }
 }
 
+/* Under reduced motion no style change is a transition: with no duration
+   the browser makes none, so a colour or size settles at once. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
