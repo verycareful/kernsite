@@ -8,13 +8,57 @@
 // right is a step along a colour ramp that ends at the brightest (dark theme)
 // or deepest (light theme) Kern tone.
 
-// The cut mark (with its notch), in a 186 x 300 box.
-export const MARK_PATH = "M39 0H131L186 55 92 150 186 245 131 300H39L94 245 0 150 94 55Z";
-// The uncut mark used as the logo, in a 147 x 300 box.
-export const LOGO_PATH = "M0 0H92L147 55 53 150 147 245 92 300H0Z";
-export const LOGO_W = 147;
 export const MARK_W = 186;
 export const MARK_H = 300;
+
+export type Point = readonly [number, number];
+
+// A closed SVG path through the points, in order.
+export function pathOf(points: readonly Point[]): string {
+  return points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join(" ") + "Z";
+}
+
+// The cut mark (with its notch), in a 186 x 300 box. Its first seven points
+// run round the right side as the logo's do; the last three are the notch
+// cut into its left side.
+export const MARK_POINTS: readonly Point[] = [
+  [39, 0],
+  [131, 0],
+  [186, 55],
+  [92, 150],
+  [186, 245],
+  [131, 300],
+  [39, 300],
+  [94, 245],
+  [0, 150],
+  [94, 55],
+];
+export const MARK_PATH = pathOf(MARK_POINTS);
+
+// The Kern app icon's mark, the shape Kern Android's launcher and Kern
+// Desktop's icon draw: two navy rects at 45 and 135 degrees on a 1024 x 1024
+// field, cropped by the field. These are the corners of that crop.
+export const APP_ICON_SIZE = 1024;
+export const APP_ICON_POINTS: readonly Point[] = [
+  [0, 0],
+  [612, 0],
+  [789, 177],
+  [454, 512],
+  [789, 847],
+  [612, 1024],
+  [0, 1024],
+];
+
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+// The uncut mark used as the logo: the app icon's mark scaled to MARK_H.
+export const LOGO_POINTS: readonly Point[] = APP_ICON_POINTS.map(
+  ([x, y]) => [round2((x * MARK_H) / APP_ICON_SIZE), round2((y * MARK_H) / APP_ICON_SIZE)] as const
+);
+export const LOGO_PATH = pathOf(LOGO_POINTS);
+export const LOGO_W = Math.max(...LOGO_POINTS.map(([x]) => x));
+
+
 // Horizontal distance between neighbouring marks, in mark units.
 export const STEP = 112;
 // Bends the ramp so most marks sit in the dark (or light) end and the bright
